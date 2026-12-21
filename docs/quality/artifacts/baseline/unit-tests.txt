@@ -1,0 +1,17 @@
+
+> test:unit:ai
+> node -r ts-node/register/transpile-only --test test/util/ai/*.test.ts
+
+✔ parseFailureAnalysisResponse parses structured JSON payload (2.0961ms)
+✔ buildFallbackFailureAnalysis classifies timeout failures as synchronization issues (1.0134ms)
+✔ buildFallbackFailureAnalysis handles missing artifacts without crashing (0.8772ms)
+✔ buildFallbackFailureAnalysis treats locator-literal timeout failures as locator issues (1.4975ms)
+ℹ tests 4
+ℹ suites 0
+ℹ pass 4
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 615.3237
+exit=0

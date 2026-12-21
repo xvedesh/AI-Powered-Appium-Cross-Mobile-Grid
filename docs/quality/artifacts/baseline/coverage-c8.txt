@@ -1,0 +1,36 @@
+✔ parseFailureAnalysisResponse parses structured JSON payload (1.3625ms)
+✔ buildFallbackFailureAnalysis classifies timeout failures as synchronization issues (0.6138ms)
+✔ buildFallbackFailureAnalysis handles missing artifacts without crashing (0.4468ms)
+✔ buildFallbackFailureAnalysis treats locator-literal timeout failures as locator issues (0.6917ms)
+ℹ tests 4
+ℹ suites 0
+ℹ pass 4
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 514.8088
+----------------------------|---------|----------|---------|---------|------------------------------
+File                        | % Stmts | % Branch | % Funcs | % Lines | Uncovered Line #s            
+----------------------------|---------|----------|---------|---------|------------------------------
+All files                   |    34.1 |    38.46 |   45.83 |    34.1 |                              
+ config                     |       0 |        0 |       0 |       0 |                              
+  android.caps.ts           |       0 |        0 |       0 |       0 | 1-2                          
+  constants.ts              |       0 |        0 |       0 |       0 | 1-170                        
+  env.provider.ts           |       0 |        0 |       0 |       0 | 1-30                         
+  ios.caps.ts               |       0 |        0 |       0 |       0 | 1-2                          
+  server.provider.ts        |       0 |        0 |       0 |       0 | 1-42                         
+ config/caps                |       0 |        0 |       0 |       0 |                              
+  android.native.caps.ts    |       0 |        0 |       0 |       0 | 1-20                         
+  android.web.caps.ts       |       0 |        0 |       0 |       0 | 1-11                         
+  ios.native.caps.ts        |       0 |        0 |       0 |       0 | 1-21                         
+  ios.web.caps.ts           |       0 |        0 |       0 |       0 | 1-12                         
+ config/envs                |       0 |        0 |       0 |       0 |                              
+  qa.ts                     |       0 |        0 |       0 |       0 | 1-6                          
+  stage.ts                  |       0 |        0 |       0 |       0 | 1-6                          
+ util/ai                    |   58.07 |    43.75 |   84.61 |   58.07 |                              
+  failureAnalysis.prompt.ts |       0 |        0 |       0 |       0 | 1-53                         
+  failureAnalysis.utils.ts  |   61.66 |    44.06 |   85.71 |   61.66 | ...5,258-267,270-278,292-312 
+  failureSignalExtractor.ts |   79.34 |       45 |     100 |   79.34 | ...3,17-27,31-32,36-37,45-46 
+----------------------------|---------|----------|---------|---------|------------------------------
+exit=0

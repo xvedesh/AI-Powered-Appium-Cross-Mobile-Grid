@@ -1,13 +1,23 @@
+import { CHECKOUT_DATA } from '../../data/checkout';
 import { FailureAnalysisInput, FailureExtractedSignals } from './failureAnalysis.types';
 
 const PRODUCT_TEXT_PATTERN = /Sauce Labs Backpack \(([^)]+)\)/i;
+
+/**
+ * Generic "malformed literal" heuristic: a run of two or more punctuation characters glued
+ * between letters (e.g. "yell.,k", "Back;:pack"). The baseline matched only the exact demo typo
+ * "yell.,k", so any other malformed product text went undetected.
+ */
+export const MALFORMED_TEXT_PATTERN = /[A-Za-z][.,;:]{2,}[A-Za-z]/;
+
+export const isMalformedLocatorText = (text?: string): boolean => Boolean(text && MALFORMED_TEXT_PATTERN.test(text));
 
 const extractFailingLocator = (errorMessage: string): string | undefined => {
     const match = errorMessage.match(/element \("([\s\S]*?)"\)/i);
     return match?.[1];
 };
 
-const extractLocatorStrategy = (locator?: string): string | undefined => {
+export const extractLocatorStrategy = (locator?: string): string | undefined => {
     if (!locator) {
         return undefined;
     }
@@ -53,8 +63,9 @@ const extractStackLocation = (stackTrace?: string): string | undefined => {
 export const extractFailureSignals = (input: FailureAnalysisInput): FailureExtractedSignals => {
     const failingLocator = extractFailingLocator(input.errorMessage);
     const suspiciousLocatorText = extractSuspiciousLocatorText(failingLocator);
+    // The expected product comes from the same test data the spec uses (no duplicated literal).
     const expectedProductName = input.testTitle.toLowerCase().includes('purchase one catalog item')
-        ? 'Sauce Labs Backpack (yellow)'
+        ? CHECKOUT_DATA.productName
         : undefined;
     const xmlSource = input.xmlSource ?? '';
 
@@ -66,7 +77,7 @@ export const extractFailureSignals = (input: FailureAnalysisInput): FailureExtra
     if (suspiciousLocatorText) {
         suspectedIssueHints.push('locator_text_present');
     }
-    if (suspiciousLocatorText && suspiciousLocatorText.includes('yell.,k')) {
+    if (isMalformedLocatorText(suspiciousLocatorText)) {
         suspectedIssueHints.push('locator_text_malformed');
     }
     if (expectedProductName && suspiciousLocatorText && suspiciousLocatorText !== expectedProductName) {

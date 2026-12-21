@@ -1,0 +1,93 @@
+{
+  "root": "AI-Powered-Appium-Cross-Mobile-Grid",
+  "testGlob": "test/**/*.test.ts",
+  "unmutatedTests": 46,
+  "killed": 14,
+  "applicable": 14,
+  "results": [
+    {
+      "id": "M01",
+      "description": "timeout result no longer flagged flaky",
+      "outcome": "killed",
+      "failedTests": 2
+    },
+    {
+      "id": "M02",
+      "description": "confidence no longer clamped to [0,1]",
+      "outcome": "killed",
+      "failedTests": 2
+    },
+    {
+      "id": "M03",
+      "description": "unknown model category passed through unvalidated",
+      "outcome": "killed",
+      "failedTests": 1
+    },
+    {
+      "id": "M04",
+      "description": "environment failures attributed to qa_automation instead of infra",
+      "outcome": "killed",
+      "failedTests": 2
+    },
+    {
+      "id": "M05",
+      "description": "interaction rule removed",
+      "outcome": "killed",
+      "failedTests": 1
+    },
+    {
+      "id": "M06",
+      "description": "framework rule removed",
+      "outcome": "killed",
+      "failedTests": 1
+    },
+    {
+      "id": "M07",
+      "description": "parsed model output labelled as fallback",
+      "outcome": "killed",
+      "failedTests": 1
+    },
+    {
+      "id": "M08",
+      "description": "malformed-locator-text hint disabled",
+      "outcome": "killed",
+      "failedTests": 1
+    },
+    {
+      "id": "M09",
+      "description": "locator-text mismatch hint disabled",
+      "outcome": "killed",
+      "failedTests": 1
+    },
+    {
+      "id": "M10",
+      "description": "data-issue rule removed",
+      "outcome": "killed",
+      "failedTests": 1
+    },
+    {
+      "id": "M11",
+      "description": "backend app bugs attributed to app_team",
+      "outcome": "killed",
+      "failedTests": 1
+    },
+    {
+      "id": "M12",
+      "description": "no-such-element confidence lowered to 0.5",
+      "outcome": "killed",
+      "failedTests": 1
+    },
+    {
+      "id": "M13",
+      "description": "native context always treated as a context issue (baseline bug reintroduced)",
+      "outcome": "killed",
+      "failedTests": 1
+    },
+    {
+      "id": "M14",
+      "description": "raw page-source XML searched by keyword rules (baseline bug reintroduced)",
+      "outcome": "killed",
+      "failedTests": 1
+    }
+  ]
+}

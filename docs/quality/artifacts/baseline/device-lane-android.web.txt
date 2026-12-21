@@ -1,0 +1,20 @@
+>>> [INFO]: Resolved PLATFORM=android-web
+>>> [INFO]: Appium host=127.0.0.1
+>>> [INFO]: Appium port=4723
+>>> [INFO]: Appium path=/wd/hub
+>>> [PREPARE]: Local Appium mode. WDIO Appium service will be used.
+2026-12-21T14:03:48.167Z INFO @wdio/appium-service: Will spawn Appium process: cmd /c node <repo>\node_modules\appium\index.js --base-path / --port 4723
+2026-12-21T14:03:55.781Z INFO @wdio/appium-service: Appium started with ID: 43196
+[worker] >>> [INFO]: Resolved PLATFORM=android-web
+[worker] >>> [INFO]: Appium host=127.0.0.1
+[worker] >>> [INFO]: Appium port=4723
+[worker] >>> [INFO]: Appium path=/wd/hub
+[worker] RUNNING in Chrome(11) on Android - file:///<repo>/test/specs/auth.spec.ts
+[worker] 2026-12-21T14:03:59.973Z ERROR webdriver: WebDriverError: Neither ANDROID_HOME nor ANDROID_SDK_ROOT environment variable was exported. Read https://developer.android.com/studio/command-line/variables for more details when running "http://127.0.0.1:4723/session" with method "POST"
+[worker] FAILED in Chrome(11) on Android - file:///<repo>/test/specs/auth.spec.ts (1 retries)
+[worker] RUNNING in Chrome(11) on Android - file:///<repo>/test/specs/purchaseOneItem.spec.ts
+[worker] FAILED in Chrome(11) on Android - file:///<repo>/test/specs/purchaseOneItem.spec.ts (1 retries)
+Spec Files:	 0 passed, 2 failed, 2 total (100% completed) in 00:00:07  
+2026-12-21T14:04:03.952Z INFO @wdio/appium-service: Killing entire Appium tree
+2026-12-21T14:04:04.413Z INFO @wdio/appium-service: Process and its children successfully terminated
+exit=1

@@ -1,0 +1,89 @@
+
+> test:unit:coverage
+> c8 node scripts/run-unit-tests.mjs && node scripts/coverage-lanes.mjs coverage/unit/coverage-summary.json --out coverage/unit/coverage-lanes.json
+
+>>> [WARN]: QA API token is placeholder. Set TEST_ENV-specific token or API_TOKEN.
+✔ resolvePlatform accepts aliases and full names and rejects unknown platforms (7.2396ms)
+✔ resolveAppiumServer prefers the per-platform server, then APPIUM_SERVER, then localhost:4723 (0.4898ms)
+✔ default base path keeps /wd/hub for Android and / for iOS unless overridden (0.5082ms)
+✔ parseServerUrl keeps an explicit path, falls back to the default path and infers ports (2.7808ms)
+✔ remote-server detection and chromedriver autodownload server args (0.766ms)
+✔ resolveTestEnvironment maps aliases and reports unknown names as a qa fallback (0.5345ms)
+✔ native capability builders require an app path and map env overrides (80.5351ms)
+✔ importing the android-native caps module without an app path still fails fast (backward compatible) (40.5811ms)
+✔ android-web caps no longer carry the invalid appium:chromedriverAutodownload capability (32.0611ms)
+✔ backward-compatible caps aliases re-export the native capabilities (59.3599ms)
+✔ createWdioConfig: local mode spawns the appium service with server args; remote mode does not (187.0616ms)
+✔ regression: an assertion mismatch on a native run is not classified as context_issue just because the context is NATIVE_APP (16.6972ms)
+✔ regression: bounds numbers inside page-source XML do not turn a failure into app_bug or data_issue (2.1615ms)
+✔ regression: an Android crash dialog in the page source wins over the element-not-found symptom (0.6277ms)
+✔ no-such-element errors are locator issues owned by automation (1.1017ms)
+✔ click interception is an interaction issue flagged as flaky (0.4356ms)
+✔ a failed context switch is a context issue (0.5479ms)
+✔ Appium connectivity failures are environment issues owned by infra, not automation (0.2293ms)
+✔ invalid credentials are a data issue (0.2358ms)
+✔ HTTP 503 from the backend is an app bug owned by the backend team (0.7787ms)
+✔ a fatal exception without backend wording is an app bug owned by the app team (2.2216ms)
+✔ a TypeError in a page object is a framework issue (0.3056ms)
+✔ a timeout on a concrete locator literal is a locator issue, not a wait problem (0.4603ms)
+✔ a plain timeout without a locator literal stays a synchronization issue (0.5374ms)
+✔ the fallback reason is carried into the evidence list (1.5442ms)
+✔ extractJsonObject finds a JSON object wrapped in prose and returns null for empty text (3.0057ms)
+✔ parseFailureAnalysisResponse rejects malformed JSON instead of guessing (2.3977ms)
+✔ parseFailureAnalysisResponse normalizes unknown enums, clamps confidence and filters non-string evidence (10.0641ms)
+✔ parseFailureAnalysisResponse maps a non-numeric confidence to the low default (0.8501ms)
+✔ formatFailureAnalysisText renders the decision fields reviewers read in Allure (1.8062ms)
+✔ the model prompt is JSON-only, bounded in size and never inlines the screenshot bytes (0.5992ms)
+✔ locator strategy is derived from the selector prefix (9.7201ms)
+✔ malformed-text heuristic flags glued punctuation and leaves real product names alone (0.4011ms)
+✔ regression: a malformed product literal other than the demo typo is detected (8.4365ms)
+✔ expected product name comes from CHECKOUT_DATA for the purchase spec only (0.8549ms)
+✔ stack location points at the page-object frame and selector-builder hint is set (3.8881ms)
+✔ page variant routing: browserName means mobile web, otherwise iOS/Android by driver traits (1.9479ms)
+✔ flow support matrix only claims flows that have a real page-object implementation (0.9242ms)
+✔ price and item-count parsing is strict so blank or truncated totals fail loudly (1.2668ms)
+✔ selector builders embed the requested text (0.2876ms)
+✔ selector strategy: new and repaired Android selectors use resource ids or accessibility ids, never XPath (0.9415ms)
+✔ auth-failure dataset covers the three source-verified rejection paths with distinct messages (2.8221ms)
+✔ parseFailureAnalysisResponse parses structured JSON payload (9.3402ms)
+✔ buildFallbackFailureAnalysis classifies timeout failures as synchronization issues (9.7068ms)
+✔ buildFallbackFailureAnalysis handles missing artifacts without crashing (1.7888ms)
+✔ buildFallbackFailureAnalysis treats locator-literal timeout failures as locator issues (2.7693ms)
+ℹ tests 46
+ℹ suites 0
+ℹ pass 46
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1656.161
+----------------------------|---------|----------|---------|---------|------------------------
+File                        | % Stmts | % Branch | % Funcs | % Lines | Uncovered Line #s      
+----------------------------|---------|----------|---------|---------|------------------------
+All files                   |   99.81 |    94.06 |     100 |   99.81 |                        
+ config                     |   99.43 |    94.11 |     100 |   99.43 |                        
+  android.caps.ts           |     100 |      100 |     100 |     100 |                        
+  constants.ts              |     100 |      100 |     100 |     100 |                        
+  env.provider.ts           |   96.22 |    83.33 |     100 |   96.22 | 46-47                  
+  ios.caps.ts               |     100 |      100 |     100 |     100 |                        
+  server.provider.ts        |     100 |    94.87 |     100 |     100 | 7-8                    
+ config/caps                |     100 |    95.23 |     100 |     100 |                        
+  android.native.caps.ts    |     100 |     90.9 |     100 |     100 | 28                     
+  android.web.caps.ts       |     100 |      100 |     100 |     100 |                        
+  ios.native.caps.ts        |     100 |      100 |     100 |     100 |                        
+  ios.web.caps.ts           |     100 |      100 |     100 |     100 |                        
+ config/envs                |     100 |      100 |     100 |     100 |                        
+  qa.ts                     |     100 |      100 |     100 |     100 |                        
+  stage.ts                  |     100 |      100 |     100 |     100 |                        
+ pageobjects                |     100 |      100 |     100 |     100 |                        
+  pageVariant.ts            |     100 |      100 |     100 |     100 |                        
+ util/ai                    |     100 |    93.15 |     100 |     100 |                        
+  failureAnalysis.prompt.ts |     100 |       25 |     100 |     100 | 39-44                  
+  failureAnalysis.utils.ts  |     100 |     92.3 |     100 |     100 | 35,111,143,153,312-314 
+  failureSignalExtractor.ts |     100 |      100 |     100 |     100 |                        
+----------------------------|---------|----------|---------|---------|------------------------
+[coverage] lane=analyzer  files= 3 lines=100% (486/486) branches=93.15% (136/146)
+[coverage] lane=config    files=12 lines=99.65% (567/569) branches=95.56% (86/90)
+[coverage] lane=benchmark files= 0 lines=n/a branches=n/a
+[coverage] lane summary written to coverage/unit/coverage-lanes.json
+exit=0

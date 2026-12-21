@@ -110,17 +110,34 @@ export const buildFallbackFailureAnalysis = (
 ): FailureAnalysisResult => {
     const errorMessage = (input.errorMessage ?? '').toLowerCase();
     const signals = input.extractedSignals;
+    // Keyword rules only look at what the failure itself reported (error name, message, stack).
+    // The baseline also searched the raw page-source XML and the current driver context, which
+    // produced false positives on every native run: currentContext is always "NATIVE_APP"
+    // (matched the context rule) and UiAutomator2 bounds such as "[0,1500][1080,1600]" contain
+    // "500"/"404" (matched the app_bug/data_issue rules). See docs/quality/coverage-audit.md.
     const haystack = [
         input.errorName,
         input.errorMessage,
-        input.stackTrace,
-        input.execution?.currentContext,
-        input.execution?.availableContexts?.join(' '),
-        input.xmlSource
+        input.stackTrace
     ]
         .filter((value): value is string => Boolean(value))
         .join('\n')
         .toLowerCase();
+    const xmlSource = (input.xmlSource ?? '').toLowerCase();
+
+    // XML is consulted only for an explicit system crash/ANR dialog (strongest evidence, checked
+    // first because a crashed app also produces "element not found" errors), never for bare numbers.
+    if (/keeps stopping|has stopped|isn't responding|isn&apos;t responding|application not responding/.test(xmlSource)) {
+        return buildResult(
+            'app_bug',
+            'The page source shows a system crash or ANR dialog for the app under test.',
+            ['The captured page source contains an Android crash/ANR dialog.', reason],
+            ['Collect logcat around the failure timestamp.', 'Reproduce the crash manually and file an app defect with the stack trace.'],
+            'app_team',
+            0.8,
+            { isLikelyAutomationIssue: false, isLikelyProductBug: true }
+        );
+    }
 
     if (signals?.suspectedIssueHints.includes('locator_text_malformed') || signals?.suspectedIssueHints.includes('locator_text_mismatch')) {
         const suspiciousText = signals.suspiciousLocatorText ?? 'unknown locator text';
@@ -243,7 +260,7 @@ export const buildFallbackFailureAnalysis = (
         );
     }
 
-    if (/invalid credentials|duplicate|already exists|not seeded|account|test data|404/.test(haystack)) {
+    if (/invalid credentials|duplicate|already exists|not seeded|account|test data|\b404\b/.test(haystack)) {
         return buildResult(
             'data_issue',
             'The failure most likely comes from invalid or conflicting test data.',
@@ -254,7 +271,7 @@ export const buildFallbackFailureAnalysis = (
         );
     }
 
-    if (/500|502|503|backend|api error|application crashed|fatal exception|nullpointerexception/.test(haystack)) {
+    if (/\b50[023]\b|backend|api error|application crashed|fatal exception|nullpointerexception/.test(haystack)) {
         return buildResult(
             'app_bug',
             'The failure has signals consistent with a real application or backend defect.',

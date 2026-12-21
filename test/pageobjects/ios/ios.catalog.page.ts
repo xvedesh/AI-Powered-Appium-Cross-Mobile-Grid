@@ -60,6 +60,14 @@ class IOSCatalogPage implements ICatalogPage {
     async continueShopping(): Promise<void> {
         this.unsupported('continueShopping');
     }
+
+    async getProductDetailPrice(): Promise<string> {
+        this.unsupported('getProductDetailPrice');
+    }
+
+    async getVisibleShippingErrors(): Promise<string[]> {
+        this.unsupported('getVisibleShippingErrors');
+    }
 }
 
 export default new IOSCatalogPage();

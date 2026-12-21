@@ -1,6 +1,8 @@
 export type PlatformTarget = 'ios-native' | 'android-native' | 'ios-web' | 'android-web';
 
-const VALID_PLATFORMS: PlatformTarget[] = ['ios-native', 'android-native', 'ios-web', 'android-web'];
+export const VALID_PLATFORMS: PlatformTarget[] = ['ios-native', 'android-native', 'ios-web', 'android-web'];
+
+type EnvLike = Record<string, string | undefined>;
 
 export const resolvePlatform = (input = process.env.DEFAULT_PLATFORM ?? process.env.PLATFORM): PlatformTarget => {
     const raw = (input ?? 'android-native').toLowerCase();
@@ -14,12 +16,43 @@ export const resolvePlatform = (input = process.env.DEFAULT_PLATFORM ?? process.
     );
 };
 
-export const resolveAppiumServer = (platform: PlatformTarget): string => {
+export const resolveAppiumServer = (platform: PlatformTarget, env: EnvLike = process.env): string => {
     if (platform.startsWith('ios')) {
-        return process.env.IOS_APPIUM_SERVER ?? process.env.APPIUM_SERVER ?? 'http://127.0.0.1:4723';
+        return env.IOS_APPIUM_SERVER ?? env.APPIUM_SERVER ?? 'http://127.0.0.1:4723';
     }
 
-    return process.env.ANDROID_APPIUM_SERVER ?? process.env.APPIUM_SERVER ?? 'http://127.0.0.1:4723';
+    return env.ANDROID_APPIUM_SERVER ?? env.APPIUM_SERVER ?? 'http://127.0.0.1:4723';
+};
+
+/**
+ * Default Appium base path used when the server URL does not carry one.
+ * Android keeps the historic `/wd/hub` default, iOS keeps `/`.
+ */
+export const resolveDefaultBasePath = (platform: PlatformTarget, env: EnvLike = process.env): string =>
+    platform.startsWith('android')
+        ? (env.ANDROID_APPIUM_BASE_PATH ?? env.APPIUM_BASE_PATH ?? '/wd/hub')
+        : (env.IOS_APPIUM_BASE_PATH ?? env.APPIUM_BASE_PATH ?? '/');
+
+/** True when the run targets an already running (remote or manually started) Appium server. */
+export const isExplicitRemoteServer = (env: EnvLike = process.env): boolean =>
+    Boolean(env.APPIUM_SERVER || env.IOS_APPIUM_SERVER || env.ANDROID_APPIUM_SERVER);
+
+/**
+ * Server-side Appium arguments for the locally spawned Appium (WDIO appium service).
+ *
+ * Chromedriver autodownload is an Appium *server* security feature
+ * (`--allow-insecure uiautomator2:chromedriver_autodownload`), not a session capability.
+ * The baseline passed it as `appium:chromedriverAutodownload`, which the UiAutomator2
+ * driver ignores and which failed the TypeScript build. ANDROID_CHROMEDRIVER_AUTODOWNLOAD
+ * keeps its meaning (default true) but now maps to the server flag for android-web.
+ */
+export const resolveAppiumServiceArgs = (platform: PlatformTarget, env: EnvLike = process.env): Record<string, string> => {
+    if (platform !== 'android-web') {
+        return {};
+    }
+
+    const autodownload = (env.ANDROID_CHROMEDRIVER_AUTODOWNLOAD ?? 'true').toLowerCase() === 'true';
+    return autodownload ? { allowInsecure: 'uiautomator2:chromedriver_autodownload' } : {};
 };
 
 type ParseServerOptions = {

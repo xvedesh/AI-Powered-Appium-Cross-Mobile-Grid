@@ -1,0 +1,11 @@
+# Probe: rule-based fallback classifier, same synthetic inputs, baseline vs repaired sources.
+# Command (run from each source tree): node -r ts-node/register/transpile-only probe-bounds.ts
+# Input A: errorMessage "Expected: 2\nReceived: 1" + UiAutomator2-style XML whose bounds contain "500"
+#          (<... resource-id="com.example:id/noTV" text="1" bounds="[500,1500][580,1600]"/>)
+# Input B: errorMessage "Expected: 2\nReceived: 1" + execution.currentContext="NATIVE_APP"
+== baseline 14eb586
+bounds-only XML -> app_bug app_team true
+NATIVE_APP context -> context_issue
+== working tree (after Task 1 repair)
+bounds-only XML -> unknown unknown false
+NATIVE_APP context -> unknown

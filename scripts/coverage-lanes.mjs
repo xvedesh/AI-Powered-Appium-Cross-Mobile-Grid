@@ -1,0 +1,94 @@
+#!/usr/bin/env node
+// Groups the c8 json-summary report into separate coverage lanes so that
+// different denominators are never mixed. Device code (specs, page objects,
+// WDIO hooks, ContextCollector, live AI provider code) is not instrumented by
+// the offline lane and is reported as "unmeasured" in docs/quality/coverage-audit.md.
+//
+// Usage: node scripts/coverage-lanes.mjs [coverage/unit/coverage-summary.json] [--out file.json]
+import fs from 'node:fs';
+import path from 'node:path';
+
+const args = process.argv.slice(2);
+const outIndex = args.indexOf('--out');
+const outFile = outIndex >= 0 ? args[outIndex + 1] : undefined;
+const summaryPath = args.find((arg, index) => !arg.startsWith('--') && index !== outIndex + 1)
+    ?? path.join('coverage', 'unit', 'coverage-summary.json');
+
+export const LANES = [
+    {
+        id: 'analyzer',
+        label: 'Failure-analysis rule engine (existing analyzer)',
+        match: (file) => /test\/util\/ai\/(failureAnalysis\.utils|failureSignalExtractor|failureAnalysis\.prompt)\.ts$/.test(file)
+    },
+    {
+        id: 'config',
+        label: 'Runtime config, capability and selector resolution (pure modules)',
+        match: (file) => /test\/config\//.test(file) || /test\/pageobjects\/pageVariant\.ts$/.test(file)
+    },
+    {
+        id: 'benchmark',
+        label: 'Offline multimodal benchmark (Task 2)',
+        match: (file) => /test\/util\/ai\/multimodal\//.test(file)
+    }
+];
+
+const normalize = (file) => file.replace(/\\/g, '/');
+
+const emptyTotals = () => ({ lines: { total: 0, covered: 0 }, branches: { total: 0, covered: 0 }, functions: { total: 0, covered: 0 }, statements: { total: 0, covered: 0 } });
+const pct = (covered, total) => (total === 0 ? null : Number(((covered / total) * 100).toFixed(2)));
+
+const main = () => {
+    if (!fs.existsSync(summaryPath)) {
+        console.error(`coverage summary not found: ${summaryPath}`);
+        process.exit(2);
+    }
+    const summary = JSON.parse(fs.readFileSync(summaryPath, 'utf-8'));
+    const cwd = normalize(process.cwd());
+    const lanes = LANES.map((lane) => ({ id: lane.id, label: lane.label, files: [], totals: emptyTotals() }));
+
+    for (const [rawFile, metrics] of Object.entries(summary)) {
+        if (rawFile === 'total') continue;
+        const file = normalize(rawFile).replace(`${cwd}/`, '');
+        const laneIndex = LANES.findIndex((lane) => lane.match(file));
+        if (laneIndex < 0) continue;
+        const lane = lanes[laneIndex];
+        lane.files.push({
+            file,
+            lines: `${metrics.lines.covered}/${metrics.lines.total}`,
+            branches: `${metrics.branches.covered}/${metrics.branches.total}`
+        });
+        for (const key of ['lines', 'branches', 'functions', 'statements']) {
+            lane.totals[key].total += metrics[key].total;
+            lane.totals[key].covered += metrics[key].covered;
+        }
+    }
+
+    const result = {
+        tool: 'c8 (V8 coverage, istanbul json-summary)',
+        source: normalize(summaryPath),
+        lanes: lanes.map((lane) => ({
+            id: lane.id,
+            label: lane.label,
+            fileCount: lane.files.length,
+            lines: { ...lane.totals.lines, pct: pct(lane.totals.lines.covered, lane.totals.lines.total) },
+            branches: { ...lane.totals.branches, pct: pct(lane.totals.branches.covered, lane.totals.branches.total) },
+            functions: { ...lane.totals.functions, pct: pct(lane.totals.functions.covered, lane.totals.functions.total) },
+            files: lane.files.sort((a, b) => a.file.localeCompare(b.file))
+        })),
+        unmeasured: 'Device code (test/specs, page objects except pageVariant.ts, ContextCollector, WDIO hooks) and live-provider code (AIService, FailureAnalysisAgent, postRunAIAnalyzer) are not executed by the offline lane.'
+    };
+
+    for (const lane of result.lanes) {
+        const lines = lane.lines.pct === null ? 'n/a' : `${lane.lines.pct}% (${lane.lines.covered}/${lane.lines.total})`;
+        const branches = lane.branches.pct === null ? 'n/a' : `${lane.branches.pct}% (${lane.branches.covered}/${lane.branches.total})`;
+        console.log(`[coverage] lane=${lane.id.padEnd(9)} files=${String(lane.fileCount).padStart(2)} lines=${lines} branches=${branches}`);
+    }
+
+    if (outFile) {
+        fs.mkdirSync(path.dirname(outFile), { recursive: true });
+        fs.writeFileSync(outFile, `${JSON.stringify(result, null, 2)}\n`);
+        console.log(`[coverage] lane summary written to ${normalize(outFile)}`);
+    }
+};
+
+main();

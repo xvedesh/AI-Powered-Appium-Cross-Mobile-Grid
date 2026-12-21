@@ -12,65 +12,61 @@ import webMenu from './web/web.menu.page';
 import iosCatalog from './ios/ios.catalog.page';
 import androidCatalog from './android/android.catalog.page';
 import webCatalog from './web/web.catalog.page';
+import iosCart from './ios/ios.cart.page';
+import androidCart from './android/android.cart.page';
+import webCart from './web/web.cart.page';
 
 import { ILoginPage } from './LoginPage';
 import { IHomePage } from './HomePage';
 import { IMainMenuPage } from './MainMenuPage';
 import { ICatalogPage } from './CatalogPage';
+import { ICartPage } from './CartPage';
+import { PageVariant, resolvePageVariant } from './pageVariant';
 
 export class PageFactory {
-    private static get isMobileWeb(): boolean {
-        const browserName = (driver.capabilities.browserName ?? '').toString().toLowerCase();
-        return Boolean(browserName);
+    /**
+     * Routing decision (pure, unit-tested in test/unit/pageVariant.test.ts):
+     * non-empty browserName -> web, otherwise iOS/Android by driver traits.
+     */
+    private static get variant(): PageVariant {
+        return resolvePageVariant({
+            browserName: driver.capabilities.browserName,
+            isMobile: driver.isMobile,
+            isIOS: driver.isIOS
+        });
+    }
+
+    private static pick<T>(implementations: Record<PageVariant, T>): T {
+        return implementations[this.variant];
     }
 
     /**
      * Centralized factory to return the correct LoginPage implementation
      */
     static get login(): ILoginPage {
-        if (this.isMobileWeb) {
-            return webLogin;
-        }
-        if (driver.isMobile) {
-            return driver.isIOS ? iosLogin : androidLogin;
-        }
-        return webLogin;
+        return this.pick<ILoginPage>({ ios: iosLogin, android: androidLogin, web: webLogin });
     }
 
     /**
      * Centralized factory to return the correct HomePage implementation
      */
     static get home(): IHomePage {
-        if (this.isMobileWeb) {
-            return webHome;
-        }
-        if (driver.isMobile) {
-            return driver.isIOS ? iosHome : androidHome;
-        }
-        return webHome;
+        return this.pick<IHomePage>({ ios: iosHome, android: androidHome, web: webHome });
     }
 
     /**
-     * New Menu Page implementation for the 'More' tab flow
+     * Menu Page implementation for the 'More' tab flow
      */
     static get menu(): IMainMenuPage {
-        if (this.isMobileWeb) {
-            return webMenu;
-        }
-        if (driver.isMobile) {
-            return driver.isIOS ? iosMenu : androidMenu;
-        }
-        return webMenu;
+        return this.pick<IMainMenuPage>({ ios: iosMenu, android: androidMenu, web: webMenu });
     }
 
     static get catalog(): ICatalogPage {
-        if (this.isMobileWeb) {
-            return webCatalog;
-        }
-        if (driver.isMobile) {
-            return driver.isIOS ? iosCatalog : androidCatalog;
-        }
-        return webCatalog;
+        return this.pick<ICatalogPage>({ ios: iosCatalog, android: androidCatalog, web: webCatalog });
+    }
+
+    static get cart(): ICartPage {
+        return this.pick<ICartPage>({ ios: iosCart, android: androidCart, web: webCart });
     }
 }
 

@@ -1,5 +1,3 @@
-import { browser } from '@wdio/globals'
-
 /**
 * Основной объект для Native Mobile App.
 */

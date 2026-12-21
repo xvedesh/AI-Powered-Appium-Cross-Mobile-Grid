@@ -1,0 +1,86 @@
+✖ regression: an assertion mismatch on a native run is not classified as context_issue just because the context is NATIVE_APP (5.6411ms)
+✖ regression: bounds numbers inside page-source XML do not turn a failure into app_bug or data_issue (0.8204ms)
+✖ regression: an Android crash dialog in the page source wins over the element-not-found symptom (0.5822ms)
+✔ no-such-element errors are locator issues owned by automation (0.2196ms)
+✔ click interception is an interaction issue flagged as flaky (0.1751ms)
+✔ a failed context switch is a context issue (0.1569ms)
+✔ Appium connectivity failures are environment issues owned by infra, not automation (0.1786ms)
+✔ invalid credentials are a data issue (0.1449ms)
+✔ HTTP 503 from the backend is an app bug owned by the backend team (0.2181ms)
+✔ a fatal exception without backend wording is an app bug owned by the app team (0.2615ms)
+✔ a TypeError in a page object is a framework issue (0.2021ms)
+✔ a plain timeout without a locator literal stays a synchronization issue (0.1387ms)
+✔ the fallback reason is carried into the evidence list (0.212ms)
+✔ extractJsonObject finds a JSON object wrapped in prose and returns null for empty text (0.1757ms)
+✔ parseFailureAnalysisResponse rejects malformed JSON instead of guessing (0.1498ms)
+✔ parseFailureAnalysisResponse normalizes unknown enums, clamps confidence and filters non-string evidence (0.8233ms)
+✔ parseFailureAnalysisResponse maps a non-numeric confidence to the low default (0.1507ms)
+✔ formatFailureAnalysisText renders the decision fields reviewers read in Allure (0.3681ms)
+✖ regression: a malformed product literal other than the demo typo is detected (5.229ms)
+ℹ tests 19
+ℹ suites 0
+ℹ pass 15
+ℹ fail 4
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 354.9288
+
+✖ failing tests:
+
+test at test\unit\failureAnalysis.branches.test.ts:31:25
+✖ regression: an assertion mismatch on a native run is not classified as context_issue just because the context is NATIVE_APP (5.6411ms)
+  AssertionError [ERR_ASSERTION]: Expected "actual" to be strictly unequal to:
+  
+  'context_issue'
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'context_issue',
+    expected: 'context_issue',
+    operator: 'notStrictEqual',
+    diff: 'simple'
+  }
+
+test at test\unit\failureAnalysis.branches.test.ts:41:25
+✖ regression: bounds numbers inside page-source XML do not turn a failure into app_bug or data_issue (0.8204ms)
+  AssertionError [ERR_ASSERTION]: Expected "actual" to be strictly unequal to:
+  
+  'data_issue'
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'data_issue',
+    expected: 'data_issue',
+    operator: 'notStrictEqual',
+    diff: 'simple'
+  }
+
+test at test\unit\failureAnalysis.branches.test.ts:52:25
+✖ regression: an Android crash dialog in the page source wins over the element-not-found symptom (0.5822ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+  
+  + 'locator_issue'
+  - 'app_bug'
+  
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'locator_issue',
+    expected: 'app_bug',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at test\unit\malformedTypo.regression.test.ts:10:25
+✖ regression: a malformed product literal other than the demo typo is detected (5.229ms)
+  AssertionError [ERR_ASSERTION]: The expression evaluated to a falsy value:
+  
+    ok(signals.suspectedIssueHints.includes('locator_text_malformed'))
+  
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+exit=1

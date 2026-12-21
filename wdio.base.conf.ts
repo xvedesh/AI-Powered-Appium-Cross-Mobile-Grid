@@ -3,7 +3,14 @@ import { spawn, spawnSync } from 'child_process';
 import path from 'path';
 import allureReporter from '@wdio/allure-reporter';
 import ContextCollector from './test/util/ContextCollector';
-import { PlatformTarget, parseServerUrl, resolveAppiumServer } from './test/config/server.provider';
+import {
+    PlatformTarget,
+    isExplicitRemoteServer as resolveIsExplicitRemoteServer,
+    parseServerUrl,
+    resolveAppiumServer,
+    resolveAppiumServiceArgs,
+    resolveDefaultBasePath
+} from './test/config/server.provider';
 
 type CreateWdioConfigOptions = {
     platform: PlatformTarget;
@@ -34,14 +41,11 @@ const openAllureReport = (reportDir: string): void => {
 export const createWdioConfig = ({ platform, capabilities }: CreateWdioConfigOptions): WebdriverIO.Config => {
     const testEnv = (process.env.TEST_ENV ?? process.env.NODE_ENV ?? 'qa').toLowerCase();
     const appiumServer = resolveAppiumServer(platform);
-    const defaultBasePath = platform.startsWith('android')
-        ? (process.env.ANDROID_APPIUM_BASE_PATH ?? process.env.APPIUM_BASE_PATH ?? '/wd/hub')
-        : (process.env.IOS_APPIUM_BASE_PATH ?? process.env.APPIUM_BASE_PATH ?? '/');
+    const defaultBasePath = resolveDefaultBasePath(platform);
     const parsedServer = parseServerUrl(appiumServer, { defaultPath: defaultBasePath });
 
-    const isExplicitRemoteServer = Boolean(
-        process.env.APPIUM_SERVER || process.env.IOS_APPIUM_SERVER || process.env.ANDROID_APPIUM_SERVER
-    );
+    const isExplicitRemoteServer = resolveIsExplicitRemoteServer();
+    const appiumServiceArgs = resolveAppiumServiceArgs(platform);
 
     process.env.PLATFORM = platform;
 
@@ -76,7 +80,9 @@ export const createWdioConfig = ({ platform, capabilities }: CreateWdioConfigOpt
         waitforTimeout: 10000,
         connectionRetryTimeout: 300000,
         connectionRetryCount: 1,
-        services: isExplicitRemoteServer ? [] : ['appium'],
+        services: isExplicitRemoteServer
+            ? []
+            : [['appium', Object.keys(appiumServiceArgs).length > 0 ? { args: appiumServiceArgs } : {}]],
         framework: 'mocha',
         capabilities,
 
