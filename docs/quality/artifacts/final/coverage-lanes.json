@@ -1,6 +1,7 @@
 {
   "tool": "c8 (V8 coverage, istanbul json-summary)",
   "source": "coverage/unit/coverage-summary.json",
+  "threshold": "none: coverage is reported, not enforced (no c8 check-coverage)",
   "lanes": [
     {
       "id": "analyzer",
@@ -12,9 +13,9 @@
         "pct": 100
       },
       "branches": {
-        "total": 150,
-        "covered": 140,
-        "pct": 93.33
+        "total": 152,
+        "covered": 142,
+        "pct": 93.42
       },
       "functions": {
         "total": 14,
@@ -30,7 +31,7 @@
         {
           "file": "test/util/ai/failureAnalysis.utils.ts",
           "lines": "347/347",
-          "branches": "88/95"
+          "branches": "90/97"
         },
         {
           "file": "test/util/ai/failureSignalExtractor.ts",
@@ -44,14 +45,14 @@
       "label": "Runtime config, capability and selector resolution, pure test helpers",
       "fileCount": 13,
       "lines": {
-        "total": 592,
-        "covered": 590,
-        "pct": 99.66
+        "total": 599,
+        "covered": 597,
+        "pct": 99.67
       },
       "branches": {
-        "total": 98,
-        "covered": 94,
-        "pct": 95.92
+        "total": 99,
+        "covered": 95,
+        "pct": 95.96
       },
       "functions": {
         "total": 23,
@@ -111,8 +112,8 @@
         },
         {
           "file": "test/config/server.provider.ts",
-          "lines": "75/75",
-          "branches": "37/39"
+          "lines": "82/82",
+          "branches": "38/40"
         },
         {
           "file": "test/pageobjects/pageVariant.ts",
@@ -131,30 +132,30 @@
       "label": "Offline multimodal benchmark (Task 2)",
       "fileCount": 16,
       "lines": {
-        "total": 2863,
-        "covered": 2857,
-        "pct": 99.79
+        "total": 3277,
+        "covered": 3271,
+        "pct": 99.82
       },
       "branches": {
-        "total": 825,
-        "covered": 784,
-        "pct": 95.03
+        "total": 1010,
+        "covered": 966,
+        "pct": 95.64
       },
       "functions": {
-        "total": 122,
-        "covered": 122,
+        "total": 137,
+        "covered": 137,
         "pct": 100
       },
       "files": [
         {
           "file": "test/util/ai/multimodal/analyzer.ts",
-          "lines": "211/211",
-          "branches": "64/71"
+          "lines": "257/257",
+          "branches": "84/90"
         },
         {
           "file": "test/util/ai/multimodal/benchmark.ts",
-          "lines": "135/135",
-          "branches": "28/29"
+          "lines": "210/210",
+          "branches": "69/71"
         },
         {
           "file": "test/util/ai/multimodal/canvas.ts",
@@ -163,28 +164,28 @@
         },
         {
           "file": "test/util/ai/multimodal/cli.ts",
-          "lines": "101/105",
+          "lines": "100/104",
           "branches": "39/44"
         },
         {
           "file": "test/util/ai/multimodal/fixtures.ts",
-          "lines": "233/233",
-          "branches": "62/64"
+          "lines": "244/244",
+          "branches": "66/68"
         },
         {
           "file": "test/util/ai/multimodal/gate.ts",
-          "lines": "181/181",
-          "branches": "62/67"
+          "lines": "230/230",
+          "branches": "86/90"
         },
         {
           "file": "test/util/ai/multimodal/labelIntegrity.ts",
-          "lines": "105/105",
-          "branches": "44/44"
+          "lines": "129/129",
+          "branches": "62/64"
         },
         {
           "file": "test/util/ai/multimodal/layout.ts",
-          "lines": "86/86",
-          "branches": "8/8"
+          "lines": "98/98",
+          "branches": "10/10"
         },
         {
           "file": "test/util/ai/multimodal/pageSource.ts",
@@ -198,23 +199,23 @@
         },
         {
           "file": "test/util/ai/multimodal/report.ts",
-          "lines": "367/367",
-          "branches": "121/130"
+          "lines": "391/391",
+          "branches": "150/160"
         },
         {
           "file": "test/util/ai/multimodal/scenes.ts",
-          "lines": "399/399",
-          "branches": "64/65"
+          "lines": "478/478",
+          "branches": "68/69"
         },
         {
           "file": "test/util/ai/multimodal/scoring.ts",
-          "lines": "113/113",
-          "branches": "29/29"
+          "lines": "170/170",
+          "branches": "49/49"
         },
         {
           "file": "test/util/ai/multimodal/triage.ts",
-          "lines": "100/100",
-          "branches": "12/14"
+          "lines": "111/111",
+          "branches": "22/24"
         },
         {
           "file": "test/util/ai/multimodal/visionAdapter.ts",
@@ -223,10 +224,33 @@
         },
         {
           "file": "test/util/ai/multimodal/visualSignals.ts",
-          "lines": "192/192",
-          "branches": "80/88"
+          "lines": "219/219",
+          "branches": "90/99"
         }
       ]
+    }
+  ],
+  "derived": [
+    {
+      "id": "config_excl_constants",
+      "label": "config lane without test/config/constants.ts (data literals)",
+      "from": "config",
+      "fileCount": 12,
+      "lines": {
+        "total": 380,
+        "covered": 378,
+        "pct": 99.47
+      },
+      "branches": {
+        "total": 95,
+        "covered": 91,
+        "pct": 95.79
+      },
+      "functions": {
+        "total": 19,
+        "covered": 19,
+        "pct": 100
+      }
     }
   ],
   "unmeasured": "Device code (test/specs, page objects except pageVariant.ts, ContextCollector, WDIO hooks) and live-provider code (AIService, FailureAnalysisAgent, postRunAIAnalyzer) are not executed by the offline lane."

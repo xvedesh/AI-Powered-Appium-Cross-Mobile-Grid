@@ -1,15 +1,17 @@
 {
   "root": "AI-Powered-Appium-Cross-Mobile-Grid",
   "testGlob": "test/**/*.test.ts",
-  "unmutatedTests": 101,
+  "kind": "hand-written targeted mutants",
+  "unmutatedTests": 114,
   "killed": 14,
+  "errors": 0,
   "applicable": 14,
   "results": [
     {
       "id": "M01",
       "description": "timeout result no longer flagged flaky",
       "outcome": "killed",
-      "failedTests": 2
+      "failedTests": 4
     },
     {
       "id": "M02",

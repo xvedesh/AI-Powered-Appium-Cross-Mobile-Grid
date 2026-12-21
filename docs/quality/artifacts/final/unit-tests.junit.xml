@@ -1,112 +1,125 @@
 <?xml version="1.0" encoding="utf-8"?>
 <testsuites>
-	<testcase name="resolvePlatform accepts aliases and full names and rejects unknown platforms" time="0.002218" classname="test" file="<repo>\test\unit\config.resolution.test.ts"/>
-	<testcase name="resolveAppiumServer prefers the per-platform server, then APPIUM_SERVER, then localhost:4723" time="0.000295" classname="test" file="<repo>\test\unit\config.resolution.test.ts"/>
-	<testcase name="default base path keeps /wd/hub for Android and / for iOS unless overridden" time="0.000228" classname="test" file="<repo>\test\unit\config.resolution.test.ts"/>
-	<testcase name="parseServerUrl keeps an explicit path, falls back to the default path and infers ports" time="0.001640" classname="test" file="<repo>\test\unit\config.resolution.test.ts"/>
-	<testcase name="remote-server detection and chromedriver autodownload server args" time="0.000306" classname="test" file="<repo>\test\unit\config.resolution.test.ts"/>
-	<testcase name="resolveTestEnvironment maps aliases and reports unknown names as a qa fallback" time="0.000265" classname="test" file="<repo>\test\unit\config.resolution.test.ts"/>
-	<testcase name="native capability builders require an app path and map env overrides" time="0.031664" classname="test" file="<repo>\test\unit\config.resolution.test.ts"/>
-	<testcase name="importing the android-native caps module without an app path still fails fast (backward compatible)" time="0.012027" classname="test" file="<repo>\test\unit\config.resolution.test.ts"/>
-	<testcase name="android-web caps no longer carry the invalid appium:chromedriverAutodownload capability" time="0.019516" classname="test" file="<repo>\test\unit\config.resolution.test.ts"/>
-	<testcase name="backward-compatible caps aliases re-export the native capabilities" time="0.044483" classname="test" file="<repo>\test\unit\config.resolution.test.ts"/>
-	<testcase name="createWdioConfig: local mode spawns the appium service with server args; remote mode does not" time="0.159314" classname="test" file="<repo>\test\unit\config.resolution.test.ts"/>
-	<testcase name="regression: an assertion mismatch on a native run is not classified as context_issue just because the context is NATIVE_APP" time="0.003573" classname="test" file="<repo>\test\unit\failureAnalysis.branches.test.ts"/>
-	<testcase name="regression: bounds numbers inside page-source XML do not turn a failure into app_bug or data_issue" time="0.000748" classname="test" file="<repo>\test\unit\failureAnalysis.branches.test.ts"/>
-	<testcase name="regression: an Android crash dialog in the page source wins over the element-not-found symptom" time="0.000382" classname="test" file="<repo>\test\unit\failureAnalysis.branches.test.ts"/>
-	<testcase name="crash rule needs the system dialog structure: ordinary app copy like &amp;quot;has stopped&amp;quot; is not a crash" time="0.000199" classname="test" file="<repo>\test\unit\failureAnalysis.branches.test.ts"/>
-	<testcase name="a System UI crash/ANR dialog is a device-health (environment) problem, not an app defect" time="0.000282" classname="test" file="<repo>\test\unit\failureAnalysis.branches.test.ts"/>
-	<testcase name="no-such-element errors are locator issues owned by automation" time="0.000225" classname="test" file="<repo>\test\unit\failureAnalysis.branches.test.ts"/>
-	<testcase name="click interception is an interaction issue flagged as flaky" time="0.000276" classname="test" file="<repo>\test\unit\failureAnalysis.branches.test.ts"/>
-	<testcase name="a failed context switch is a context issue" time="0.000180" classname="test" file="<repo>\test\unit\failureAnalysis.branches.test.ts"/>
-	<testcase name="Appium connectivity failures are environment issues owned by infra, not automation" time="0.000266" classname="test" file="<repo>\test\unit\failureAnalysis.branches.test.ts"/>
-	<testcase name="invalid credentials are a data issue" time="0.000268" classname="test" file="<repo>\test\unit\failureAnalysis.branches.test.ts"/>
-	<testcase name="HTTP 503 from the backend is an app bug owned by the backend team" time="0.000230" classname="test" file="<repo>\test\unit\failureAnalysis.branches.test.ts"/>
-	<testcase name="a fatal exception without backend wording is an app bug owned by the app team" time="0.000270" classname="test" file="<repo>\test\unit\failureAnalysis.branches.test.ts"/>
-	<testcase name="a TypeError in a page object is a framework issue" time="0.000202" classname="test" file="<repo>\test\unit\failureAnalysis.branches.test.ts"/>
-	<testcase name="a timeout on a concrete locator literal is a locator issue, not a wait problem" time="0.000435" classname="test" file="<repo>\test\unit\failureAnalysis.branches.test.ts"/>
-	<testcase name="a plain timeout without a locator literal stays a synchronization issue" time="0.000204" classname="test" file="<repo>\test\unit\failureAnalysis.branches.test.ts"/>
-	<testcase name="the fallback reason is carried into the evidence list" time="0.000308" classname="test" file="<repo>\test\unit\failureAnalysis.branches.test.ts"/>
-	<testcase name="extractJsonObject finds a JSON object wrapped in prose and returns null for empty text" time="0.000801" classname="test" file="<repo>\test\unit\failureAnalysis.branches.test.ts"/>
-	<testcase name="parseFailureAnalysisResponse rejects malformed JSON instead of guessing" time="0.001181" classname="test" file="<repo>\test\unit\failureAnalysis.branches.test.ts"/>
-	<testcase name="parseFailureAnalysisResponse normalizes unknown enums, clamps confidence and filters non-string evidence" time="0.003226" classname="test" file="<repo>\test\unit\failureAnalysis.branches.test.ts"/>
-	<testcase name="parseFailureAnalysisResponse maps a non-numeric confidence to the low default" time="0.000238" classname="test" file="<repo>\test\unit\failureAnalysis.branches.test.ts"/>
-	<testcase name="formatFailureAnalysisText renders the decision fields reviewers read in Allure" time="0.000585" classname="test" file="<repo>\test\unit\failureAnalysis.branches.test.ts"/>
-	<testcase name="the model prompt is JSON-only, bounded in size and never inlines the screenshot bytes" time="0.000368" classname="test" file="<repo>\test\unit\failureAnalysis.branches.test.ts"/>
-	<testcase name="locator strategy is derived from the selector prefix" time="0.001755" classname="test" file="<repo>\test\unit\failureSignalExtractor.test.ts"/>
-	<testcase name="malformed-text heuristic flags glued punctuation and leaves real product names alone" time="0.000392" classname="test" file="<repo>\test\unit\failureSignalExtractor.test.ts"/>
-	<testcase name="regression: a malformed product literal other than the demo typo is detected" time="0.001477" classname="test" file="<repo>\test\unit\failureSignalExtractor.test.ts"/>
-	<testcase name="expected product name comes from CHECKOUT_DATA for the purchase spec only" time="0.000587" classname="test" file="<repo>\test\unit\failureSignalExtractor.test.ts"/>
-	<testcase name="stack location points at the page-object frame and selector-builder hint is set" time="0.001439" classname="test" file="<repo>\test\unit\failureSignalExtractor.test.ts"/>
-	<testcase name="healthy checkpoint: both modes pass; only xml_screenshot certifies the screen" time="0.154449" classname="test" file="<repo>\test\unit\multimodal.analyzer.test.ts"/>
-	<testcase name="xml_only never reads the screenshot: garbage bytes do not change its verdict" time="0.031470" classname="test" file="<repo>\test\unit\multimodal.analyzer.test.ts"/>
-	<testcase name="visual-only defect V01_overlay_covers_checkout: tree looks fine (xml_only pass), screenshot rule V1_checkout_occlusion fails it" time="0.459610" classname="test" file="<repo>\test\unit\multimodal.analyzer.test.ts"/>
-	<testcase name="visual-only defect V02_error_banner_not_in_tree: tree looks fine (xml_only pass), screenshot rule V2_untracked_error_banner fails it" time="0.725491" classname="test" file="<repo>\test\unit\multimodal.analyzer.test.ts"/>
-	<testcase name="visual-only defect V03_total_blank: tree looks fine (xml_only pass), screenshot rule V3_total_render fails it" time="0.395046" classname="test" file="<repo>\test\unit\multimodal.analyzer.test.ts"/>
-	<testcase name="visual-only defect V04_total_truncated: tree looks fine (xml_only pass), screenshot rule V3_total_render fails it" time="0.301607" classname="test" file="<repo>\test\unit\multimodal.analyzer.test.ts"/>
-	<testcase name="visual-only defect V05_quantity_render_mismatch: tree looks fine (xml_only pass), screenshot rule V4_quantity_render fails it" time="0.301429" classname="test" file="<repo>\test\unit\multimodal.analyzer.test.ts"/>
-	<testcase name="visual-only defect V06_keyboard_covers_checkout: tree looks fine (xml_only pass), screenshot rule V1_checkout_occlusion fails it" time="0.309249" classname="test" file="<repo>\test\unit\multimodal.analyzer.test.ts"/>
-	<testcase name="visual-only defect V07_total_render_mismatch: tree looks fine (xml_only pass), screenshot rule V3_total_render fails it" time="0.318582" classname="test" file="<repo>\test\unit\multimodal.analyzer.test.ts"/>
-	<testcase name="V02 evidence includes the untracked region and the banner text read from pixels" time="0.148772" classname="test" file="<repo>\test\unit\multimodal.analyzer.test.ts"/>
-	<testcase name="tree-visible defect T01_tree_error_banner: both modes fail with tree_error_state" time="0.171298" classname="test" file="<repo>\test\unit\multimodal.analyzer.test.ts"/>
-	<testcase name="tree-visible defect T02_tree_quantity_mismatch: both modes fail with tree_quantity_mismatch" time="0.149803" classname="test" file="<repo>\test\unit\multimodal.analyzer.test.ts"/>
-	<testcase name="tree-visible defect T03_checkout_button_missing: both modes fail with checkout_button_missing" time="0.156668" classname="test" file="<repo>\test\unit\multimodal.analyzer.test.ts"/>
-	<testcase name="tree-visible defect T04_tree_total_mismatch: both modes fail with tree_total_mismatch" time="0.155272" classname="test" file="<repo>\test\unit\multimodal.analyzer.test.ts"/>
-	<testcase name="disabled checkout button in the tree is a defect; V1 is not applied to it" time="0.143003" classname="test" file="<repo>\test\unit\multimodal.analyzer.test.ts"/>
-	<testcase name="fallback: missing/corrupt/mismatched screenshot -> SCREENSHOT_UNAVAILABLE marker and abstain" time="0.151638" classname="test" file="<repo>\test\unit\multimodal.analyzer.test.ts"/>
-	<testcase name="fallback with a tree defect still fails on tree evidence and keeps the marker" time="0.000422" classname="test" file="<repo>\test\unit\multimodal.analyzer.test.ts"/>
-	<testcase name="abstain: missing or unreadable page source, ambiguous anchors, partial occlusion" time="0.280241" classname="test" file="<repo>\test\unit\multimodal.analyzer.test.ts"/>
-	<testcase name="known limitation L01: an invisible tap interceptor is missed by both modes" time="0.143238" classname="test" file="<repo>\test\unit\multimodal.analyzer.test.ts"/>
-	<testcase name="disabling tree rules and the anchor rule changes outcomes (rules are independent)" time="1.000248" classname="test" file="<repo>\test\unit\multimodal.analyzer.test.ts"/>
-	<testcase name="checkout bounds that extend past the screenshot are not measured as occlusion (abstain, not a defect)" time="0.144892" classname="test" file="<repo>\test\unit\multimodal.analyzer.test.ts"/>
-	<testcase name="classifyRenderedTotal separates blank, truncated and mismatched totals" time="0.000182" classname="test" file="<repo>\test\unit\multimodal.analyzer.test.ts"/>
-	<testcase name="triage maps results into the existing FailureAnalysisResult schema" time="0.487513" classname="test" file="<repo>\test\unit\multimodal.analyzer.test.ts"/>
-	<testcase name="label isolation: analyzer-side modules never import label, scoring or fixture-loading code" time="0.001760" classname="test" file="<repo>\test\unit\multimodal.analyzer.test.ts"/>
-	<testcase name="no benchmark module reads provider credentials or the environment directly (except the CLI entry)" time="0.002736" classname="test" file="<repo>\test\unit\multimodal.analyzer.test.ts"/>
-	<testcase name="dataset: committed fixtures regenerate identically from the versioned scene specs" time="4.350011" classname="test" file="<repo>\test\unit\multimodal.benchmark.test.ts"/>
-	<testcase name="dataset: generation is deterministic and the corrupt case really is corrupt" time="2.756986" classname="test" file="<repo>\test\unit\multimodal.benchmark.test.ts"/>
-	<testcase name="dataset: tampering with a committed fixture fails G0 for that case" time="8.279861" classname="test" file="<repo>\test\unit\multimodal.benchmark.test.ts"/>
-	<testcase name="dataset: regenerating fixtures never touches hand-authored labels" time="5.547670" classname="test" file="<repo>\test\unit\multimodal.benchmark.test.ts"/>
-	<testcase name="dataset: analyzer input carries only page source, screenshot, log and id, and is frozen" time="0.001785" classname="test" file="<repo>\test\unit\multimodal.benchmark.test.ts"/>
-	<testcase name="labels: every committed label is consistent with its app state and with the rendered fixture" time="0.000126" classname="test" file="<repo>\test\unit\multimodal.benchmark.test.ts"/>
-	<testcase name="labels: each integrity rule fires on a contradicting label" time="0.015662" classname="test" file="<repo>\test\unit\multimodal.benchmark.test.ts"/>
-	<testcase name="scoring: Wilson interval, correctness requires the defect class, outcome disagreement" time="0.000270" classname="test" file="<repo>\test\unit\multimodal.benchmark.test.ts"/>
-	<testcase name="clean run: per-mode accuracy and abstention on the same 23 labelled cases" time="8.122889" classname="test" file="<repo>\test\unit\multimodal.benchmark.test.ts"/>
-	<testcase name="seeded regression &amp;quot;visual-rule-removed&amp;quot; fails G5 for V01 and V06 by name" time="8.283545" classname="test" file="<repo>\test\unit\multimodal.benchmark.test.ts"/>
-	<testcase name="seeded mislabel fails only G1 (label integrity) for V02, while accuracy alone would still pass" time="8.408842" classname="test" file="<repo>\test\unit\multimodal.benchmark.test.ts"/>
-	<testcase name="gate: input isolation, missing known mismatch and unexpected false passes are reported" time="0.001594" classname="test" file="<repo>\test\unit\multimodal.benchmark.test.ts"/>
-	<testcase name="reports: scorecard, HTML and console summary carry the decision rule, provenance and evidence" time="2.854632" classname="test" file="<repo>\test\unit\multimodal.benchmark.test.ts"/>
-	<testcase name="reports: files are written, and Allure cleanup only removes files the writer owns" time="3.044187" classname="test" file="<repo>\test\unit\multimodal.benchmark.test.ts"/>
-	<testcase name="cli: argument parsing and exit codes (0 clean, 1 seeded, 2 usage)" time="45.437694" classname="test" file="<repo>\test\unit\multimodal.benchmark.test.ts"/>
-	<testcase name="vision adapter: off by default, needs every bound when opted in, and never runs" time="0.000970" classname="test" file="<repo>\test\unit\multimodal.benchmark.test.ts"/>
-	<testcase name="png: encode/decode round-trips RGB pixels exactly" time="0.006648" classname="test" file="<repo>\test\unit\multimodal.primitives.test.ts"/>
-	<testcase name="png: decodes every scanline filter (None, Sub, Up, Average, Paeth)" time="0.002103" classname="test" file="<repo>\test\unit\multimodal.primitives.test.ts"/>
-	<testcase name="png: decodes RGBA by dropping the alpha channel" time="0.001957" classname="test" file="<repo>\test\unit\multimodal.primitives.test.ts"/>
-	<testcase name="png: rejects bad signature, CRC mismatch, truncation, missing chunks and unsupported formats" time="0.021872" classname="test" file="<repo>\test\unit\multimodal.primitives.test.ts"/>
-	<testcase name="canvas: every font character reads back as itself; blank reads as empty; a cut glyph reads as &amp;quot;?&amp;quot;" time="0.012293" classname="test" file="<repo>\test\unit\multimodal.primitives.test.ts"/>
-	<testcase name="pageSource: builder and reader round-trip ids, text, bounds and escaped characters" time="0.002413" classname="test" file="<repo>\test\unit\multimodal.primitives.test.ts"/>
-	<testcase name="pageSource: optional nodes follow the model (missing/disabled checkout, transition root)" time="0.001552" classname="test" file="<repo>\test\unit\multimodal.primitives.test.ts"/>
-	<testcase name="pageSource: reader rejects documents without a usable hierarchy root" time="0.000336" classname="test" file="<repo>\test\unit\multimodal.primitives.test.ts"/>
-	<testcase name="layout: bounds format and parse are inverse; malformed bounds parse to undefined" time="0.000196" classname="test" file="<repo>\test\unit\multimodal.primitives.test.ts"/>
-	<testcase name="page variant routing: browserName means mobile web, otherwise iOS/Android by driver traits" time="0.002348" classname="test" file="<repo>\test\unit\pageVariant.test.ts"/>
-	<testcase name="flow support matrix only claims flows that have a real page-object implementation" time="0.000592" classname="test" file="<repo>\test\unit\pageVariant.test.ts"/>
-	<testcase name="price and item-count parsing is strict so blank or truncated totals fail loudly" time="0.001681" classname="test" file="<repo>\test\unit\pageVariant.test.ts"/>
-	<testcase name="selector builders embed the requested text" time="0.000259" classname="test" file="<repo>\test\unit\pageVariant.test.ts"/>
-	<testcase name="selector strategy: new and repaired Android selectors use resource ids or accessibility ids, never XPath" time="0.000952" classname="test" file="<repo>\test\unit\pageVariant.test.ts"/>
-	<testcase name="auth-failure dataset covers the three source-verified rejection paths with distinct messages" time="0.001291" classname="test" file="<repo>\test\unit\pageVariant.test.ts"/>
-	<testcase name="pollUntil returns as soon as the condition holds" time="0.010942" classname="test" file="<repo>\test\unit\pollUntil.test.ts"/>
-	<testcase name="pollUntil returns the last observed value when the timeout passes" time="0.027366" classname="test" file="<repo>\test\unit\pollUntil.test.ts"/>
-	<testcase name="pollUntilEquals compares with Object.is and uses default timings when none are given" time="0.001105" classname="test" file="<repo>\test\unit\pollUntil.test.ts"/>
-	<testcase name="parseFailureAnalysisResponse parses structured JSON payload" time="0.001831" classname="test" file="<repo>\test\util\ai\failureAnalysis.utils.test.ts"/>
-	<testcase name="buildFallbackFailureAnalysis classifies timeout failures as synchronization issues" time="0.001021" classname="test" file="<repo>\test\util\ai\failureAnalysis.utils.test.ts"/>
-	<testcase name="buildFallbackFailureAnalysis handles missing artifacts without crashing" time="0.000770" classname="test" file="<repo>\test\util\ai\failureAnalysis.utils.test.ts"/>
-	<testcase name="buildFallbackFailureAnalysis treats locator-literal timeout failures as locator issues" time="0.001266" classname="test" file="<repo>\test\util\ai\failureAnalysis.utils.test.ts"/>
-	<!-- tests 101 -->
+	<testcase name="resolvePlatform accepts aliases and full names and rejects unknown platforms" time="0.002174" classname="test" file="<repo>\test\unit\config.resolution.test.ts"/>
+	<testcase name="resolveAppiumServer prefers the per-platform server, then APPIUM_SERVER, then localhost:4723" time="0.000304" classname="test" file="<repo>\test\unit\config.resolution.test.ts"/>
+	<testcase name="remote-server default base path keeps /wd/hub for Android and / for iOS unless overridden" time="0.000175" classname="test" file="<repo>\test\unit\config.resolution.test.ts"/>
+	<testcase name="parseServerUrl keeps an explicit path, falls back to the default path and infers ports" time="0.002149" classname="test" file="<repo>\test\unit\config.resolution.test.ts"/>
+	<testcase name="remote-server detection and chromedriver autodownload server args" time="0.000403" classname="test" file="<repo>\test\unit\config.resolution.test.ts"/>
+	<testcase name="resolveTestEnvironment maps aliases and reports unknown names as a qa fallback" time="0.004449" classname="test" file="<repo>\test\unit\config.resolution.test.ts"/>
+	<testcase name="native capability builders require an app path and map env overrides" time="0.040960" classname="test" file="<repo>\test\unit\config.resolution.test.ts"/>
+	<testcase name="importing the android-native caps module without an app path still fails fast (backward compatible)" time="0.016879" classname="test" file="<repo>\test\unit\config.resolution.test.ts"/>
+	<testcase name="android-web caps no longer carry the invalid appium:chromedriverAutodownload capability" time="0.015969" classname="test" file="<repo>\test\unit\config.resolution.test.ts"/>
+	<testcase name="backward-compatible caps aliases re-export the native capabilities" time="0.077881" classname="test" file="<repo>\test\unit\config.resolution.test.ts"/>
+	<testcase name="createWdioConfig: local mode spawns the appium service with server args; remote mode does not" time="0.167714" classname="test" file="<repo>\test\unit\config.resolution.test.ts"/>
+	<testcase name="regression: an assertion mismatch on a native run is not classified as context_issue just because the context is NATIVE_APP" time="0.003692" classname="test" file="<repo>\test\unit\failureAnalysis.branches.test.ts"/>
+	<testcase name="regression: bounds numbers inside page-source XML do not turn a failure into app_bug or data_issue" time="0.000764" classname="test" file="<repo>\test\unit\failureAnalysis.branches.test.ts"/>
+	<testcase name="regression: an Android crash dialog in the page source wins over the element-not-found symptom" time="0.000979" classname="test" file="<repo>\test\unit\failureAnalysis.branches.test.ts"/>
+	<testcase name="crash rule needs the system dialog structure: ordinary app copy like &amp;quot;has stopped&amp;quot; is not a crash" time="0.000281" classname="test" file="<repo>\test\unit\failureAnalysis.branches.test.ts"/>
+	<testcase name="a System UI crash/ANR dialog is a device-health (environment) problem, not an app defect" time="0.000290" classname="test" file="<repo>\test\unit\failureAnalysis.branches.test.ts"/>
+	<testcase name="no-such-element errors are locator issues owned by automation" time="0.000229" classname="test" file="<repo>\test\unit\failureAnalysis.branches.test.ts"/>
+	<testcase name="click interception is an interaction issue flagged as flaky" time="0.000321" classname="test" file="<repo>\test\unit\failureAnalysis.branches.test.ts"/>
+	<testcase name="a failed context switch is a context issue" time="0.000181" classname="test" file="<repo>\test\unit\failureAnalysis.branches.test.ts"/>
+	<testcase name="Appium connectivity failures are environment issues owned by infra, not automation" time="0.000286" classname="test" file="<repo>\test\unit\failureAnalysis.branches.test.ts"/>
+	<testcase name="invalid credentials are a data issue" time="0.000227" classname="test" file="<repo>\test\unit\failureAnalysis.branches.test.ts"/>
+	<testcase name="HTTP 503 from the backend is an app bug owned by the backend team" time="0.000227" classname="test" file="<repo>\test\unit\failureAnalysis.branches.test.ts"/>
+	<testcase name="a fatal exception without backend wording is an app bug owned by the app team" time="0.000467" classname="test" file="<repo>\test\unit\failureAnalysis.branches.test.ts"/>
+	<testcase name="a TypeError in a page object is a framework issue" time="0.000186" classname="test" file="<repo>\test\unit\failureAnalysis.branches.test.ts"/>
+	<testcase name="a timeout on a concrete locator literal is a locator issue, not a wait problem" time="0.000422" classname="test" file="<repo>\test\unit\failureAnalysis.branches.test.ts"/>
+	<testcase name="a plain timeout without a locator literal stays a synchronization issue" time="0.000707" classname="test" file="<repo>\test\unit\failureAnalysis.branches.test.ts"/>
+	<testcase name="the fallback reason is carried into the evidence list" time="0.000323" classname="test" file="<repo>\test\unit\failureAnalysis.branches.test.ts"/>
+	<testcase name="extractJsonObject finds a JSON object wrapped in prose and returns null for empty text" time="0.000345" classname="test" file="<repo>\test\unit\failureAnalysis.branches.test.ts"/>
+	<testcase name="parseFailureAnalysisResponse rejects malformed JSON instead of guessing" time="0.000335" classname="test" file="<repo>\test\unit\failureAnalysis.branches.test.ts"/>
+	<testcase name="parseFailureAnalysisResponse normalizes unknown enums, clamps confidence and filters non-string evidence" time="0.001476" classname="test" file="<repo>\test\unit\failureAnalysis.branches.test.ts"/>
+	<testcase name="parseFailureAnalysisResponse maps a non-numeric confidence to the low default" time="0.000272" classname="test" file="<repo>\test\unit\failureAnalysis.branches.test.ts"/>
+	<testcase name="formatFailureAnalysisText renders the decision fields reviewers read in Allure" time="0.007582" classname="test" file="<repo>\test\unit\failureAnalysis.branches.test.ts"/>
+	<testcase name="the model prompt is JSON-only, bounded in size and never inlines the screenshot bytes" time="0.000439" classname="test" file="<repo>\test\unit\failureAnalysis.branches.test.ts"/>
+	<testcase name="locator strategy is derived from the selector prefix" time="0.001787" classname="test" file="<repo>\test\unit\failureSignalExtractor.test.ts"/>
+	<testcase name="malformed-text heuristic flags glued punctuation and leaves real product names alone" time="0.000355" classname="test" file="<repo>\test\unit\failureSignalExtractor.test.ts"/>
+	<testcase name="regression: a malformed product literal other than the demo typo is detected" time="0.006661" classname="test" file="<repo>\test\unit\failureSignalExtractor.test.ts"/>
+	<testcase name="expected product name comes from CHECKOUT_DATA for the purchase spec only" time="0.001115" classname="test" file="<repo>\test\unit\failureSignalExtractor.test.ts"/>
+	<testcase name="stack location points at the page-object frame and selector-builder hint is set" time="0.004824" classname="test" file="<repo>\test\unit\failureSignalExtractor.test.ts"/>
+	<testcase name="healthy checkpoint: both modes pass; only tree_screenshot certifies the screen" time="0.161224" classname="test" file="<repo>\test\unit\multimodal.analyzer.test.ts"/>
+	<testcase name="tree_only never reads the screenshot: garbage bytes do not change its verdict" time="0.031952" classname="test" file="<repo>\test\unit\multimodal.analyzer.test.ts"/>
+	<testcase name="visual-only defect V01_overlay_covers_checkout: tree_only cannot name it (unexplained step failure), screenshot rule V1_checkout_occlusion does" time="0.303524" classname="test" file="<repo>\test\unit\multimodal.analyzer.test.ts"/>
+	<testcase name="visual-only defect V02_error_banner_not_in_tree: tree_only cannot name it (pass), screenshot rule V2_untracked_error_banner does" time="0.284204" classname="test" file="<repo>\test\unit\multimodal.analyzer.test.ts"/>
+	<testcase name="visual-only defect V03_total_blank: tree_only cannot name it (pass), screenshot rule V3_total_render does" time="0.290051" classname="test" file="<repo>\test\unit\multimodal.analyzer.test.ts"/>
+	<testcase name="visual-only defect V04_total_truncated: tree_only cannot name it (pass), screenshot rule V3_total_render does" time="0.298075" classname="test" file="<repo>\test\unit\multimodal.analyzer.test.ts"/>
+	<testcase name="visual-only defect V05_quantity_render_mismatch: tree_only cannot name it (pass), screenshot rule V4_quantity_render does" time="0.280927" classname="test" file="<repo>\test\unit\multimodal.analyzer.test.ts"/>
+	<testcase name="visual-only defect V06_keyboard_covers_checkout: tree_only cannot name it (unexplained step failure), screenshot rule V1_checkout_occlusion does" time="0.332558" classname="test" file="<repo>\test\unit\multimodal.analyzer.test.ts"/>
+	<testcase name="visual-only defect V07_total_render_mismatch: tree_only cannot name it (pass), screenshot rule V3_total_render does" time="0.288068" classname="test" file="<repo>\test\unit\multimodal.analyzer.test.ts"/>
+	<testcase name="visual-only defect B01_centre_bubble: tree_only cannot name it (unexplained step failure), screenshot rule V1_checkout_occlusion does" time="0.278453" classname="test" file="<repo>\test\unit\multimodal.analyzer.test.ts"/>
+	<testcase name="visual-only defect B02_left_half_dialog: tree_only cannot name it (unexplained step failure), screenshot rule V1_checkout_occlusion does" time="0.284337" classname="test" file="<repo>\test\unit\multimodal.analyzer.test.ts"/>
+	<testcase name="visual-only defect B03_half_cover_centre_visible: tree_only cannot name it (pass), screenshot rule V1_checkout_occlusion does" time="0.280348" classname="test" file="<repo>\test\unit\multimodal.analyzer.test.ts"/>
+	<testcase name="V02 evidence includes the untracked region and the banner text read from pixels" time="0.141233" classname="test" file="<repo>\test\unit\multimodal.analyzer.test.ts"/>
+	<testcase name="tree-visible defect T01_tree_error_banner: both modes fail with tree_error_state, ahead of the reported step error" time="0.258171" classname="test" file="<repo>\test\unit\multimodal.analyzer.test.ts"/>
+	<testcase name="tree-visible defect T02_tree_quantity_mismatch: both modes fail with tree_quantity_mismatch, ahead of the reported step error" time="0.152541" classname="test" file="<repo>\test\unit\multimodal.analyzer.test.ts"/>
+	<testcase name="tree-visible defect T03_checkout_button_missing: both modes fail with checkout_button_missing, ahead of the reported step error" time="0.140884" classname="test" file="<repo>\test\unit\multimodal.analyzer.test.ts"/>
+	<testcase name="tree-visible defect T04_tree_total_mismatch: both modes fail with tree_total_mismatch, ahead of the reported step error" time="0.150690" classname="test" file="<repo>\test\unit\multimodal.analyzer.test.ts"/>
+	<testcase name="step error rule E1: the reported error is classified by the existing fallback classifier, as evidence" time="0.330379" classname="test" file="<repo>\test\unit\multimodal.analyzer.test.ts"/>
+	<testcase name="disabled checkout button in the tree is a defect; V1 is not applied to it" time="0.144295" classname="test" file="<repo>\test\unit\multimodal.analyzer.test.ts"/>
+	<testcase name="fallback: missing/corrupt/mismatched screenshot -> SCREENSHOT_UNAVAILABLE marker and abstain" time="0.147991" classname="test" file="<repo>\test\unit\multimodal.analyzer.test.ts"/>
+	<testcase name="fallback with a tree defect still fails on tree evidence and keeps the marker" time="0.000432" classname="test" file="<repo>\test\unit\multimodal.analyzer.test.ts"/>
+	<testcase name="abstain: missing or unreadable page source, ambiguous anchors, partial occlusion" time="0.276084" classname="test" file="<repo>\test\unit\multimodal.analyzer.test.ts"/>
+	<testcase name="V1 follows the labelling guideline at its boundaries: centre covered or >= half the area is hidden" time="1.031376" classname="test" file="<repo>\test\unit\multimodal.analyzer.test.ts"/>
+	<testcase name="known limitation L01: an invisible tap interceptor is only seen as an unexplained step failure" time="0.144717" classname="test" file="<repo>\test\unit\multimodal.analyzer.test.ts"/>
+	<testcase name="disabling tree rules and the anchor rule changes outcomes (rules are independent)" time="1.154126" classname="test" file="<repo>\test\unit\multimodal.analyzer.test.ts"/>
+	<testcase name="checkout bounds that extend past the screenshot are not measured as occlusion (abstain, not a defect)" time="0.140905" classname="test" file="<repo>\test\unit\multimodal.analyzer.test.ts"/>
+	<testcase name="occlusion is measured against the expected button rendering, including its own label" time="0.147706" classname="test" file="<repo>\test\unit\multimodal.analyzer.test.ts"/>
+	<testcase name="classifyRenderedTotal separates blank, truncated and mismatched totals" time="0.000163" classname="test" file="<repo>\test\unit\multimodal.analyzer.test.ts"/>
+	<testcase name="triage maps results into the existing FailureAnalysisResult schema" time="0.482015" classname="test" file="<repo>\test\unit\multimodal.analyzer.test.ts"/>
+	<testcase name="label isolation: analyzer-side modules never import label, scene, scoring or fixture-loading code" time="0.001609" classname="test" file="<repo>\test\unit\multimodal.analyzer.test.ts"/>
+	<testcase name="no benchmark module reads provider credentials or the environment directly (except the CLI entry)" time="0.002680" classname="test" file="<repo>\test\unit\multimodal.analyzer.test.ts"/>
+	<testcase name="dataset: committed fixtures regenerate identically from the versioned scene specs" time="2.496729" classname="test" file="<repo>\test\unit\multimodal.benchmark.test.ts"/>
+	<testcase name="dataset: generation is deterministic and the corrupt case really is corrupt" time="1.677949" classname="test" file="<repo>\test\unit\multimodal.benchmark.test.ts"/>
+	<testcase name="dataset: tampering with a committed fixture fails G0 for that case" time="5.072790" classname="test" file="<repo>\test\unit\multimodal.benchmark.test.ts"/>
+	<testcase name="dataset: regenerating fixtures never touches hand-authored labels" time="3.462312" classname="test" file="<repo>\test\unit\multimodal.benchmark.test.ts"/>
+	<testcase name="dataset: analyzer input carries only page source, screenshot and log (no case id), deeply frozen" time="0.042346" classname="test" file="<repo>\test\unit\multimodal.benchmark.test.ts"/>
+	<testcase name="labels: every committed label is consistent with its app state and with the rendered fixture" time="0.000139" classname="test" file="<repo>\test\unit\multimodal.benchmark.test.ts"/>
+	<testcase name="labels: each integrity rule fires on a contradicting label" time="0.038299" classname="test" file="<repo>\test\unit\multimodal.benchmark.test.ts"/>
+	<testcase name="scoring: correctness needs defect and abstain reason; n/a and verdict-only accuracy; information ceiling" time="0.000372" classname="test" file="<repo>\test\unit\multimodal.benchmark.test.ts"/>
+	<testcase name="clean run: invariants (gate, healthy cases, visual defects, ceilings) instead of pinned counts" time="4.827692" classname="test" file="<repo>\test\unit\multimodal.benchmark.test.ts"/>
+	<testcase name="seeded run &amp;quot;visual-rule-removed&amp;quot; fails exactly the checks and cases its seed file names" time="4.766513" classname="test" file="<repo>\test\unit\multimodal.benchmark.test.ts"/>
+	<testcase name="seeded run &amp;quot;mislabel&amp;quot; fails exactly the checks and cases its seed file names" time="4.755149" classname="test" file="<repo>\test\unit\multimodal.benchmark.test.ts"/>
+	<testcase name="seeded run &amp;quot;healthy-false-alarm&amp;quot; fails exactly the checks and cases its seed file names" time="4.717938" classname="test" file="<repo>\test\unit\multimodal.benchmark.test.ts"/>
+	<testcase name="seeded runs: the named reasons are the ones a reviewer would expect" time="14.024484" classname="test" file="<repo>\test\unit\multimodal.benchmark.test.ts"/>
+	<testcase name="seed comparison is exact: an extra, a missing or a different-case check is a mismatch" time="4.680579" classname="test" file="<repo>\test\unit\multimodal.benchmark.test.ts"/>
+	<testcase name="gate G10: one healthy false alarm fails G10 (and G4) while G3 still passes" time="0.000527" classname="test" file="<repo>\test\unit\multimodal.benchmark.test.ts"/>
+	<testcase name="gate G2: case id, label fields, extra log keys and a scorer-side import in the analyzer graph all fail isolation" time="0.001290" classname="test" file="<repo>\test\unit\multimodal.benchmark.test.ts"/>
+	<testcase name="gate: missing known mismatch, unexpected false passes, lost fallback marker and tree misses are reported" time="0.001394" classname="test" file="<repo>\test\unit\multimodal.benchmark.test.ts"/>
+	<testcase name="reports: scorecard, HTML and console summary carry the decision rule, provenance and evidence" time="1.516650" classname="test" file="<repo>\test\unit\multimodal.benchmark.test.ts"/>
+	<testcase name="reports: files are written, and Allure cleanup only removes files the writer owns" time="1.777436" classname="test" file="<repo>\test\unit\multimodal.benchmark.test.ts"/>
+	<testcase name="cli: argument parsing and exit codes (0 clean, 1 seeded, 2 usage)" time="26.085469" classname="test" file="<repo>\test\unit\multimodal.benchmark.test.ts"/>
+	<testcase name="vision adapter: off by default, needs every bound when opted in, and never runs" time="0.000620" classname="test" file="<repo>\test\unit\multimodal.benchmark.test.ts"/>
+	<testcase name="png: encode/decode round-trips RGB pixels exactly" time="0.004249" classname="test" file="<repo>\test\unit\multimodal.primitives.test.ts"/>
+	<testcase name="png: decodes every scanline filter (None, Sub, Up, Average, Paeth)" time="0.001200" classname="test" file="<repo>\test\unit\multimodal.primitives.test.ts"/>
+	<testcase name="png: decodes RGBA by dropping the alpha channel" time="0.000532" classname="test" file="<repo>\test\unit\multimodal.primitives.test.ts"/>
+	<testcase name="png: rejects bad signature, CRC mismatch, truncation, missing chunks and unsupported formats" time="0.012290" classname="test" file="<repo>\test\unit\multimodal.primitives.test.ts"/>
+	<testcase name="canvas: every font character reads back as itself; blank reads as empty; a cut glyph reads as &amp;quot;?&amp;quot;" time="0.007391" classname="test" file="<repo>\test\unit\multimodal.primitives.test.ts"/>
+	<testcase name="pageSource: builder and reader round-trip ids, text, bounds and escaped characters" time="0.002057" classname="test" file="<repo>\test\unit\multimodal.primitives.test.ts"/>
+	<testcase name="pageSource: optional nodes follow the model (missing/disabled checkout, transition root)" time="0.001672" classname="test" file="<repo>\test\unit\multimodal.primitives.test.ts"/>
+	<testcase name="pageSource: reader rejects documents without a usable hierarchy root" time="0.000409" classname="test" file="<repo>\test\unit\multimodal.primitives.test.ts"/>
+	<testcase name="layout: bounds format and parse are inverse; malformed bounds parse to undefined" time="0.000236" classname="test" file="<repo>\test\unit\multimodal.primitives.test.ts"/>
+	<testcase name="offline env removes the model key, disables the post-run model step and points dotenv at a missing file" time="0.001583" classname="test" file="<repo>\test\unit\offlineEnv.test.ts"/>
+	<testcase name="a local .env cannot inject variables into an offline child process (dotenv/config, as wdio.base.conf.ts imports it)" time="0.332740" classname="test" file="<repo>\test\unit\offlineEnv.test.ts"/>
+	<testcase name="page variant routing: browserName means mobile web, otherwise iOS/Android by driver traits" time="0.001613" classname="test" file="<repo>\test\unit\pageVariant.test.ts"/>
+	<testcase name="flow support matrix only claims flows that have a real page-object implementation" time="0.000720" classname="test" file="<repo>\test\unit\pageVariant.test.ts"/>
+	<testcase name="price and item-count parsing is strict so blank or truncated totals fail loudly" time="0.002580" classname="test" file="<repo>\test\unit\pageVariant.test.ts"/>
+	<testcase name="selector builders embed the requested text" time="0.000267" classname="test" file="<repo>\test\unit\pageVariant.test.ts"/>
+	<testcase name="selector strategy: new and repaired Android selectors use resource ids or accessibility ids, never XPath" time="0.000742" classname="test" file="<repo>\test\unit\pageVariant.test.ts"/>
+	<testcase name="auth-failure dataset covers the three source-verified rejection paths with distinct messages" time="0.002831" classname="test" file="<repo>\test\unit\pageVariant.test.ts"/>
+	<testcase name="pollUntil returns as soon as the condition holds" time="0.021986" classname="test" file="<repo>\test\unit\pollUntil.test.ts"/>
+	<testcase name="pollUntil returns the last observed value when the timeout passes" time="0.026890" classname="test" file="<repo>\test\unit\pollUntil.test.ts"/>
+	<testcase name="pollUntilEquals compares with Object.is and uses default timings when none are given" time="0.000837" classname="test" file="<repo>\test\unit\pollUntil.test.ts"/>
+	<testcase name="parseFailureAnalysisResponse parses structured JSON payload" time="0.007114" classname="test" file="<repo>\test\util\ai\failureAnalysis.utils.test.ts"/>
+	<testcase name="buildFallbackFailureAnalysis classifies timeout failures as synchronization issues" time="0.001125" classname="test" file="<repo>\test\util\ai\failureAnalysis.utils.test.ts"/>
+	<testcase name="buildFallbackFailureAnalysis handles missing artifacts without crashing" time="0.000755" classname="test" file="<repo>\test\util\ai\failureAnalysis.utils.test.ts"/>
+	<testcase name="buildFallbackFailureAnalysis treats locator-literal timeout failures as locator issues" time="0.001678" classname="test" file="<repo>\test\util\ai\failureAnalysis.utils.test.ts"/>
+	<!-- tests 114 -->
 	<!-- suites 0 -->
-	<!-- pass 101 -->
+	<!-- pass 114 -->
 	<!-- fail 0 -->
 	<!-- cancelled 0 -->
 	<!-- skipped 0 -->
 	<!-- todo 0 -->
-	<!-- duration_ms 108523.6752 -->
+	<!-- duration_ms 86881.9088 -->
 </testsuites>

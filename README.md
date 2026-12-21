@@ -21,13 +21,22 @@ At a high level, the framework provides:
 - page object based test design for maintainability
 - Allure reporting for execution visibility
 - an AI failure analysis agent that explains failed runs using captured artifacts
-- an offline multimodal checkpoint benchmark that compares the analyzer on XML/logs versus XML plus screenshot signals, on synthetic labelled cases
+- an offline checkpoint benchmark (synthetic, not yet integrated) that compares two deterministic rule sets, page tree plus logs versus the same plus screenshot pixel signals, on hand-labelled synthetic cases
 
 ## Quick Start: Offline Checks (no device, no credentials)
 
 Prerequisites: Node.js 24 and npm. Java 8+ is needed only for `npm run benchmark:allure`.
 No emulator, simulator, Appium server, API key or network service is used. `OPENAI_API_KEY` is not
-needed: the unit-test runner removes it from the child environment, and the benchmark never reads it.
+needed. The offline runners (unit tests, coverage, mutation probe, E2E inventory and the seeded-run
+verifier) start their child processes through `scripts/offline-env.cjs`, which:
+- removes `OPENAI_API_KEY`
+- sets `POST_RUN_AI=false`
+- points dotenv at a file that does not exist
+
+Without the last step, `wdio.base.conf.ts`, which imports `dotenv/config` and is loaded by the config unit
+tests, could put the key back from a local `.env`. A unit test checks this. The benchmark code never reads
+the key. This covers the commands below. It does not cover running `node --test` or the benchmark CLI
+directly in a shell that has the key set: unset it there yourself.
 
 ```bash
 npm ci --ignore-scripts          # project deps; skips browser-driver download scripts
@@ -38,7 +47,8 @@ npm run test:e2e:list            # lists the WDIO E2E tests via mocha --dry-run;
 npm run benchmark                # offline multimodal benchmark; exit 0 when its gate passes
 npm run benchmark:seeded         # seeded regression (visual rule removed); exits 1 for a named reason
 npm run benchmark:seeded:mislabel   # seeded mislabelled case; exits 1 for a named reason
-npm run benchmark:seeded:verify  # checks that both seeded commands fail for their named reasons
+npm run benchmark:seeded:healthy # seeded false alarm on healthy carts; exits 1 for a named reason
+npm run benchmark:seeded:verify  # checks that all three seeded commands fail exactly the checks and cases they name
 npm run benchmark:allure         # optional: Allure HTML for the benchmark (needs Java)
 ```
 
@@ -64,11 +74,19 @@ anywhere in this repository. The coverage and integrity audit with the exact blo
 
 ## Multimodal Checkpoint Benchmark
 
-`npm run benchmark` runs an offline benchmark on 23 synthetic cart-checkpoint cases. Each case is a
-generated screenshot, a UiAutomator2-style page source and a hand-authored app-state label. It compares
-two analyzer modes on the same cases:
-- `xml_only` reads what the existing failure analyzer reads today.
-- `xml_screenshot` adds deterministic visual signals: pixel colours in the regions the page source points to, and reading of the dataset's own bitmap font. **It is not a vision model.**
+`npm run benchmark` runs an offline benchmark on 27 synthetic cart-checkpoint cases. Each case has:
+- a generated screenshot
+- a UiAutomator2-style page source
+- a checkpoint log with the expected values and the synthetic step error, if a step failed
+- a hand-authored app-state label
+
+It compares two deterministic rule sets on the same cases:
+- `tree_only` reads the page source and the log.
+- `tree_screenshot` adds pixel signals: pixel colours in the regions the page source points to, and reading of the dataset's own bitmap font. **It is not a vision model.**
+
+Neither mode is the existing AI failure analysis agent below. That agent already sends the screenshot and
+the error and stack to an LLM, and the benchmark does not evaluate it. The benchmark is **synthetic,
+offline and not yet integrated**: it is not wired into the WDIO hooks or the post-run analyzer.
 
 The cases include screens where the tree looks right but the screen is wrong:
 - an overlay or keyboard over the checkout button
@@ -81,12 +99,20 @@ Some cases have abstention as the right answer:
 - a mid-transition dump
 - partial occlusion
 
+Four boundary cases test the "hidden checkout button" guideline (centre covered, or at least half covered).
+The pixel rule was aligned with that guideline after these cases were added, so they are not held-out.
+
 Every result carries evidence fields and a `SCREENSHOT_UNAVAILABLE` fallback marker when the screenshot
 cannot be used.
 
-Local result: xml_only 11/23 correct (47.8%), xml_screenshot 22/23 (95.7%), on synthetic fixtures.
-The known outcome mismatch is `V05_quantity_render_mismatch`: the deterministic checkout passes while
-the screen shows the wrong quantity. **The benchmark is diagnostic: the deterministic Appium/app result
+Local demo result on this hand-designed set:
+- tree_screenshot: 26/27 correct.
+- tree_only: 11/24 correct. Three screenshot-only abstentions are not applicable to it.
+- **Read these numbers together with the ceiling.** Many cases share byte-identical page source and log, so no tree-only analyzer can exceed 16/24 on this set. Most of the gap is built into the case mix.
+- These are demo results, not estimates for real screens.
+
+The known outcome mismatch is `V05_quantity_render_mismatch`: in this synthetic case the tree says 2 and
+the screen shows 1, so the deterministic checkout passes while the user sees the wrong quantity. **The benchmark is diagnostic: the deterministic Appium/app result
 decides checkout success.** Details, the labelling guideline, the gate and the limitations are in
 [docs/benchmark/multimodal-benchmark.md](docs/benchmark/multimodal-benchmark.md). A demo script is in
 [docs/demo/DEMO.md](docs/demo/DEMO.md).
@@ -150,7 +176,9 @@ npm run test:ios:web:fresh
 npm run test:android:web:fresh
 ```
 
-Demo runs with automatic AI analysis, report generation, and report opening:
+Demo runs with automatic AI analysis, report generation, and report opening. These scripts set
+`POST_RUN_AI=true`, so with `OPENAI_API_KEY` set they call the model after the run. They are device
+runs; none of the offline commands above uses them:
 
 ```bash
 npm run test:ios:native:demo
@@ -290,7 +318,7 @@ IOS_PLATFORM_VERSION=16.2
 ANDROID_DEVICE_NAME="Pixel 7 Pro"
 ANDROID_PLATFORM_VERSION=13
 ANDROID_APP_PACKAGE=com.saucelabs.mydemoapp.android   # used for app reset/background in cart specs
-ANDROID_CHROMEDRIVER_AUTODOWNLOAD=true                # android-web: passes --allow-insecure uiautomator2:chromedriver_autodownload to the Appium service
+ANDROID_CHROMEDRIVER_AUTODOWNLOAD=true                # opt-in (default false), android-web only: passes --allow-insecure uiautomator2:chromedriver_autodownload to the Appium service, which downloads and runs a chromedriver binary
 MOBILE_LOCKED_USER=alice@example.com                  # public demo account shown on the app's login screen
 OPENAI_API_KEY="<your-api-key>"
 OPENAI_FAILURE_ANALYSIS_MODEL="gpt-4o-mini"
@@ -319,6 +347,10 @@ Examples:
 - `ANDROID_APPIUM_SERVER=http://127.0.0.1:4725/wd/hub`
 
 The server URL is parsed into `hostname`, `port`, and `path`, which avoids Android routing issues when Appium is started with `--base-path /wd/hub`.
+
+The URL and base path apply to an explicitly configured (remote or manually started) server. Without
+one, `@wdio/appium-service` starts Appium itself on base path `/` and sets that path on every capability,
+so the config uses `/` too, and the log says so.
 
 ## TEST_ENV Switching
 

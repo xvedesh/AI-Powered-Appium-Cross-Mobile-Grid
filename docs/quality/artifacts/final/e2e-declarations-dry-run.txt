@@ -1,4 +1,8 @@
 $ npm run test:e2e:list
+
+> test:e2e:list
+> node scripts/list-e2e-specs.mjs
+
 [e2e-inventory] platform=android-native declared=10 tests in 6 spec files (mocha --dry-run; NOT EXECUTED - no device)
 [e2e-inventory]   test/specs/auth.spec.ts :: Authentication Suite [android-native] should login successfully via Main Menu [android-native]
 [e2e-inventory]   test/specs/authFailure.spec.ts :: Authentication Failure Suite [android-native] should reject login: empty username is rejected [android-native]

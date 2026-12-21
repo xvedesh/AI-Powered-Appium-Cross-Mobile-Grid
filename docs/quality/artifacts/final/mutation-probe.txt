@@ -1,7 +1,6 @@
-# Mutation probe on the final analyzer sources (after the review follow-up)
-# $ node scripts/audit/mutation-probe.mjs --root . --tests "test/**/*.test.ts"
-[mutation] root=AI-Powered-Appium-Cross-Mobile-Grid tests="test/**/*.test.ts" unmutated: 101 tests, 0 failed
-[mutation] M01 killed         timeout result no longer flagged flaky (2 failing test(s))
+$ node scripts/audit/mutation-probe.mjs --root . --tests "test/**/*.test.ts" --out reports/audit/mutation-probe.json
+[mutation] root=AI-Powered-Appium-Cross-Mobile-Grid tests="test/**/*.test.ts" unmutated: 114 tests, 0 failed
+[mutation] M01 killed         timeout result no longer flagged flaky (4 failing test(s))
 [mutation] M02 killed         confidence no longer clamped to [0,1] (2 failing test(s))
 [mutation] M03 killed         unknown model category passed through unvalidated (1 failing test(s))
 [mutation] M04 killed         environment failures attributed to qa_automation instead of infra (2 failing test(s))
@@ -15,5 +14,5 @@
 [mutation] M12 killed         no-such-element confidence lowered to 0.5 (1 failing test(s))
 [mutation] M13 killed         native context always treated as a context issue (baseline bug reintroduced) (1 failing test(s))
 [mutation] M14 killed         raw page-source XML searched by keyword rules (baseline bug reintroduced) (1 failing test(s))
-[mutation] killed 14/14 applicable mutations
+[mutation] killed 14/14 applicable targeted mutants (survived 0, errors 0)
 exit=0
