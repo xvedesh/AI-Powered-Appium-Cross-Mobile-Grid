@@ -51,7 +51,13 @@
     "clean:reports:android-native": "rm -rf allure-results/android-native allure-report/android-native test/errorShots/android-native",
     "clean:reports:ios-web": "rm -rf allure-results/ios-web allure-report/ios-web test/errorShots/ios-web",
     "clean:reports:android-web": "rm -rf allure-results/android-web allure-report/android-web test/errorShots/android-web",
-    "test:e2e:list": "node scripts/list-e2e-specs.mjs"
+    "test:e2e:list": "node scripts/list-e2e-specs.mjs",
+    "benchmark": "node -r ts-node/register/transpile-only test/util/ai/multimodal/cli.ts",
+    "benchmark:seeded": "node -r ts-node/register/transpile-only test/util/ai/multimodal/cli.ts --seed visual-rule-removed",
+    "benchmark:seeded:mislabel": "node -r ts-node/register/transpile-only test/util/ai/multimodal/cli.ts --seed mislabel",
+    "benchmark:seeded:verify": "node scripts/benchmark/verify-seeded-failure.mjs visual-rule-removed mislabel",
+    "benchmark:fixtures": "node -r ts-node/register/transpile-only test/util/ai/multimodal/cli.ts --generate",
+    "benchmark:allure": "allure generate allure-results/multimodal-benchmark -o allure-report/multimodal-benchmark --clean"
   },
   "dependencies": {
     "dotenv": "^17.3.1",

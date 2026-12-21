@@ -1,0 +1,76 @@
+# Device lanes: manual and self-hosted only. GitHub-hosted runners are not used for them.
+# Status: added; never run (no self-hosted device runner exists for this repository yet).
+#
+# Runner requirements (register the runner with the labels below):
+#   android: labels [self-hosted, android-emulator]. Android SDK (platform-tools, emulator),
+#            ANDROID_HOME exported, a booted AVD or device visible in `adb devices`, Chrome on it
+#            for android-web. App: mda-2.2.0-25.apk (saucelabs/my-demo-app-android 2.2.0) at the
+#            path in the ANDROID_APP_PATH repository variable.
+#   ios:     labels [self-hosted, macOS, xcode]. macOS + Xcode command line tools, a booted
+#            simulator, and a "My Demo App.app" simulator build (saucelabs/my-demo-app-ios, version
+#            not pinned yet) at the path in the IOS_APP_PATH repository variable.
+# The web lanes drive the third-party site saucedemo.com: run them only when that is acceptable.
+name: device-lanes (manual, self-hosted)
+
+on:
+  workflow_dispatch:
+    inputs:
+      lane:
+        description: Device lane to run
+        required: true
+        type: choice
+        options: [android-native, android-web, ios-native, ios-web]
+
+permissions:
+  contents: read
+
+jobs:
+  android:
+    if: startsWith(inputs.lane, 'android-')
+    runs-on: [self-hosted, android-emulator]
+    timeout-minutes: 60
+    env:
+      POST_RUN_AI: 'false'
+      ANDROID_APP_PATH: ${{ vars.ANDROID_APP_PATH }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - run: npm ci --ignore-scripts --no-audit --no-fund
+      - name: Preflight (fails fast when no device is attached)
+        run: |
+          adb version
+          adb devices | grep -w device
+      - name: Run ${{ inputs.lane }}
+        run: npm run test:${{ inputs.lane == 'android-native' && 'android:native' || 'android:web' }}
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ${{ inputs.lane }}-allure-results
+          path: allure-results/${{ inputs.lane }}/
+
+  ios:
+    if: startsWith(inputs.lane, 'ios-')
+    runs-on: [self-hosted, macOS, xcode]
+    timeout-minutes: 60
+    env:
+      POST_RUN_AI: 'false'
+      IOS_APP_PATH: ${{ vars.IOS_APP_PATH }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - run: npm ci --ignore-scripts --no-audit --no-fund
+      - name: Preflight (fails fast when no simulator is booted)
+        run: |
+          xcrun --version
+          xcrun simctl list devices booted | grep -q Booted
+      - name: Run ${{ inputs.lane }}
+        run: npm run test:${{ inputs.lane == 'ios-native' && 'ios:native' || 'ios:web' }}
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ${{ inputs.lane }}-allure-results
+          path: allure-results/${{ inputs.lane }}/

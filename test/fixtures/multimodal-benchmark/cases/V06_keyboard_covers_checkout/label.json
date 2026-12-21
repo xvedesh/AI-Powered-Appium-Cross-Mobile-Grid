@@ -1,0 +1,23 @@
+{
+  "caseId": "V06_keyboard_covers_checkout",
+  "labelVersion": 1,
+  "class": "visual_only_defect",
+  "labeledBy": "hand-authored by inspecting the rendered fixture against the labelling guideline (docs/benchmark/multimodal-benchmark.md); synthetic data",
+  "appState": {
+    "screen": "cart",
+    "whatTheUserSees": "The soft keyboard is open and covers the lower part of the screen, including the checkout button.",
+    "screenshotUsable": true,
+    "checkoutButton": "hidden",
+    "errorVisible": false,
+    "renderedQuantity": "2",
+    "renderedTotal": "$59.98"
+  },
+  "expected": {
+    "verdict": "fail",
+    "defect": "checkout_button_occluded"
+  },
+  "deterministic": {
+    "checkoutAssertion": "failed",
+    "source": "synthetic stand-in for the deterministic Appium checks at this checkpoint (getText of quantity/total, no error element displayed, checkout tap reaches checkout info); not a device run"
+  }
+}

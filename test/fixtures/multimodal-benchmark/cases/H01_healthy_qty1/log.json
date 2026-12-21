@@ -1,0 +1,15 @@
+{
+  "checkpoint": "cart_before_checkout",
+  "expected": {
+    "productName": "SYNTHETIC BACKPACK",
+    "quantity": "1",
+    "total": "$29.99"
+  },
+  "steps": [
+    "launch synthetic cart app (fixture, no device)",
+    "add \"SYNTHETIC BACKPACK\" to cart",
+    "set quantity to 1",
+    "open cart",
+    "capture checkpoint: page source + screenshot"
+  ]
+}

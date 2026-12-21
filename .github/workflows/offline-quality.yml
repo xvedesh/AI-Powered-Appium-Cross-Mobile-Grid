@@ -1,0 +1,71 @@
+# Offline quality lane: no device, no emulator, no model calls, no credentials.
+# Status: added and validated locally (YAML syntax and every command run on Windows); not yet run remotely.
+name: offline-quality
+
+on:
+  push:
+    branches: [main, 'feature/**']
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: offline-quality-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  offline:
+    name: typecheck, unit tests + coverage, multimodal benchmark, seeded gate
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      POST_RUN_AI: 'false'
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+
+      - name: Install dependencies (lifecycle scripts skipped, so no browser-driver downloads)
+        run: npm ci --ignore-scripts --no-audit --no-fund
+
+      - name: Typecheck
+        run: npm run typecheck
+
+      - name: Unit tests with c8 coverage (analyzer, config and benchmark lanes)
+        run: npm run test:unit:coverage
+
+      - name: E2E declaration inventory (mocha --dry-run; NOT executed, no device)
+        run: npm run test:e2e:list
+
+      - name: Multimodal benchmark (clean run must pass the gate)
+        run: npm run benchmark
+
+      - name: Seeded failures must fail for their named reasons
+        run: npm run benchmark:seeded:verify
+
+      - uses: actions/setup-java@v4
+        if: always()
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Allure report for the benchmark
+        if: always()
+        run: npm run benchmark:allure
+
+      - name: Upload reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: offline-quality-reports
+          retention-days: 14
+          path: |
+            reports/
+            coverage/unit/coverage-summary.json
+            coverage/unit/coverage-lanes.json
+            allure-report/multimodal-benchmark/

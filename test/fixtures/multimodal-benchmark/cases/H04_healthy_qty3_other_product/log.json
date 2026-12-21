@@ -1,0 +1,15 @@
+{
+  "checkpoint": "cart_before_checkout",
+  "expected": {
+    "productName": "SYNTHETIC DUFFEL BAG",
+    "quantity": "3",
+    "total": "$136.50"
+  },
+  "steps": [
+    "launch synthetic cart app (fixture, no device)",
+    "add \"SYNTHETIC DUFFEL BAG\" to cart",
+    "set quantity to 3",
+    "open cart",
+    "capture checkpoint: page source + screenshot"
+  ]
+}

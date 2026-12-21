@@ -1,0 +1,23 @@
+{
+  "caseId": "T04_tree_total_mismatch",
+  "labelVersion": 1,
+  "class": "tree_visible_defect",
+  "labeledBy": "hand-authored by inspecting the rendered fixture against the labelling guideline (docs/benchmark/multimodal-benchmark.md); synthetic data",
+  "appState": {
+    "screen": "cart",
+    "whatTheUserSees": "Quantity 2 but the total is $29.99.",
+    "screenshotUsable": true,
+    "checkoutButton": "visible",
+    "errorVisible": false,
+    "renderedQuantity": "2",
+    "renderedTotal": "$29.99"
+  },
+  "expected": {
+    "verdict": "fail",
+    "defect": "tree_total_mismatch"
+  },
+  "deterministic": {
+    "checkoutAssertion": "failed",
+    "source": "synthetic stand-in for the deterministic Appium checks at this checkpoint (getText of quantity/total, no error element displayed, checkout tap reaches checkout info); not a device run"
+  }
+}

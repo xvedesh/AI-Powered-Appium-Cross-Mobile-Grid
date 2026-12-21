@@ -1,0 +1,10 @@
+{
+  "seed": "visual-rule-removed",
+  "description": "Regression: the checkout-occlusion visual rule (V1_checkout_occlusion) is removed from the analyzer.",
+  "disabledRules": ["V1_checkout_occlusion"],
+  "labelOverrides": {},
+  "expectedGateFailure": {
+    "check": "G5_visual_defects_detected",
+    "cases": ["V01_overlay_covers_checkout", "V06_keyboard_covers_checkout"]
+  }
+}

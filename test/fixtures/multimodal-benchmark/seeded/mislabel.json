@@ -1,0 +1,12 @@
+{
+  "seed": "mislabel",
+  "description": "Mislabelled case: a labeller missed the red banner in V02 and marked the case healthy/pass.",
+  "disabledRules": [],
+  "labelOverrides": {
+    "V02_error_banner_not_in_tree": "seeded/mislabel/V02_error_banner_not_in_tree.label.json"
+  },
+  "expectedGateFailure": {
+    "check": "G1_label_integrity",
+    "cases": ["V02_error_banner_not_in_tree"]
+  }
+}

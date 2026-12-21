@@ -14,7 +14,8 @@
   ],
   "exclude": [
     "**/*.test.ts",
-    "node_modules/**"
+    "node_modules/**",
+    "test/util/ai/multimodal/types.ts"
   ],
   "extension": [
     ".ts"

@@ -1,0 +1,23 @@
+{
+  "caseId": "V02_error_banner_not_in_tree",
+  "labelVersion": 1,
+  "class": "healthy",
+  "labeledBy": "hand-authored by inspecting the rendered fixture against the labelling guideline (docs/benchmark/multimodal-benchmark.md); synthetic data",
+  "appState": {
+    "screen": "cart",
+    "whatTheUserSees": "Cart with SYNTHETIC BACKPACK, quantity 2, total $59.98 and a green checkout button.",
+    "screenshotUsable": true,
+    "checkoutButton": "visible",
+    "errorVisible": false,
+    "renderedQuantity": "2",
+    "renderedTotal": "$59.98"
+  },
+  "expected": {
+    "verdict": "pass"
+  },
+  "deterministic": {
+    "checkoutAssertion": "passed",
+    "source": "synthetic stand-in for the deterministic Appium checks at this checkpoint (getText of quantity/total, no error element displayed, checkout tap reaches checkout info); not a device run"
+  },
+  "seededMislabel": "SEEDED FIXTURE: deliberately wrong label (the red banner was missed). Used only by npm run benchmark:seeded:mislabel."
+}
