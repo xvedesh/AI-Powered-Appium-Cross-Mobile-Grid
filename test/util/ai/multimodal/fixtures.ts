@@ -5,7 +5,7 @@
  *   manifest.json                     generated: dataset version, hashes, rendered facts
  *   cases/<caseId>/screen.png         generated (absent when no screenshot was captured)
  *   cases/<caseId>/page-source.xml    generated (absent when no page source was captured)
- *   cases/<caseId>/log.json           generated: checkpoint expectations from test data
+ *   cases/<caseId>/log.json           generated: checkpoint expectations and the reported step error
  *   cases/<caseId>/label.json         hand-authored, never generated, never read by analyzers
  */
 import crypto from 'node:crypto';
@@ -189,8 +189,20 @@ export const verifyFixtures = (root: string = DEFAULT_FIXTURE_ROOT, scenes: read
 // Loading. Inputs and labels are loaded by separate functions; only inputs reach the analyzer.
 // ---------------------------------------------------------------------------------------------
 
-export const INPUT_KEYS = ['caseId', 'pageSourceXml', 'screenshotPng', 'log'] as const;
+/** The only keys an analyzer input may have. The case id is deliberately not one of them. */
+export const INPUT_KEYS = ['pageSourceXml', 'screenshotPng', 'log'] as const;
+/** The only keys a checkpoint log may have (what a test run reports, nothing from the label). */
+export const LOG_KEYS = ['checkpoint', 'expected', 'steps', 'stepError'] as const;
 
+const deepFreeze = <T>(value: T): T => {
+    if (value && typeof value === 'object' && !Buffer.isBuffer(value)) {
+        Object.values(value as Record<string, unknown>).forEach(deepFreeze);
+        Object.freeze(value);
+    }
+    return value;
+};
+
+/** Loads the analyzer input of one case. caseId is used for error messages only. */
 export const loadCheckpointInput = (caseDir: string, caseId: string): CheckpointInput => {
     const read = (file: string): Buffer | null => {
         const full = path.join(caseDir, file);
@@ -199,8 +211,7 @@ export const loadCheckpointInput = (caseDir: string, caseId: string): Checkpoint
     const xml = read(FILES.pageSource);
     const log = read(FILES.log);
     if (!log) throw new Error(`${caseId}: ${FILES.log} is required`);
-    return Object.freeze({
-        caseId,
+    return deepFreeze({
         pageSourceXml: xml ? normalizeNewlines(xml.toString('utf8')) : null,
         screenshotPng: read(FILES.screenshot),
         log: JSON.parse(log.toString('utf8')) as CheckpointLog

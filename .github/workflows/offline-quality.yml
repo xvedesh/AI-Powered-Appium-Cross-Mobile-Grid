@@ -11,8 +11,10 @@ on:
 permissions:
   contents: read
 
+# A push to a feature branch with an open pull request triggers both events. Both runs share the
+# branch name (head_ref for pull_request, ref_name for push), so the earlier one is cancelled.
 concurrency:
-  group: offline-quality-${{ github.ref }}
+  group: offline-quality-${{ github.head_ref || github.ref_name }}
   cancel-in-progress: true
 
 jobs:
@@ -45,7 +47,7 @@ jobs:
       - name: Multimodal benchmark (clean run must pass the gate)
         run: npm run benchmark
 
-      - name: Seeded failures must fail for their named reasons
+      - name: Seeded failures must fail for exactly their named reasons (3 seeds)
         run: npm run benchmark:seeded:verify
 
       - uses: actions/setup-java@v4

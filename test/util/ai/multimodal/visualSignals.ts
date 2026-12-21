@@ -4,14 +4,21 @@
  * Its thresholds and colours come from the synthetic layout contract (layout.ts), so it only
  * applies to screens drawn with that contract.
  */
-import { Canvas, colorDistance, readText } from './canvas';
-import { BANNER_TEXT_ORIGIN, COLOR_TOLERANCE, formatBounds, PALETTE, RESOURCE_IDS, TEXT_SCALE, textOrigin } from './layout';
+import { Canvas, colorDistance, drawText, readText } from './canvas';
+import { BANNER_TEXT_ORIGIN, centredTextOrigin, COLOR_TOLERANCE, formatBounds, PALETTE, RESOURCE_IDS, TEXT_SCALE, textOrigin } from './layout';
 import { findNode } from './pageSource';
 import { RgbImage } from './png';
-import { Bounds, CheckpointLog, DefectClass, ParsedPageSource, RuleId, VisualSignal } from './types';
+import { Bounds, CheckpointLog, DefectClass, ParsedPageSource, RuleId, SeededRegression, VisualSignal } from './types';
 
-export const OCCLUSION_DEFECT_THRESHOLD = 0.6;
-export const OCCLUSION_AMBIGUOUS_THRESHOLD = 0.15;
+/**
+ * V1 implements the labelling guideline for the checkout button directly:
+ *   hidden            at least OCCLUSION_HIDDEN_AREA of its area is covered, or its centre point is
+ *   partially hidden  any smaller part is covered (the analyzer abstains: one frame cannot say
+ *                     whether the button is usable)
+ * "Covered" means the pixel differs from the expected rendering of an uncovered button (button
+ * colour plus the node's own label text, both from the layout contract).
+ */
+export const OCCLUSION_HIDDEN_AREA = 0.5;
 export const UNTRACKED_ERROR_MIN_PIXELS = 400;
 
 export type VisualFinding = { rule: RuleId; defect: DefectClass; detail: string };
@@ -38,19 +45,34 @@ export const clampToCanvas = (canvas: Canvas, bounds: Bounds): Bounds | null => 
     return clamped.x2 > clamped.x1 && clamped.y2 > clamped.y1 ? clamped : null;
 };
 
-/** Fraction of the checkout button's on-screen pixels that are not the button colour. */
-export const measureOcclusion = (canvas: Canvas, bounds: Bounds): number => {
+export type OcclusionMeasure = { coveredFraction: number; centreCovered: boolean };
+
+/**
+ * Compares the button's pixels with the expected rendering of an uncovered button: the button
+ * colour, with `label` drawn centred in the button text colour. Returns the covered fraction and
+ * whether the centre pixel is covered. Without a label (or with the seeded regression that drops
+ * it) the label pixels themselves count as covered.
+ */
+export const measureOcclusion = (canvas: Canvas, bounds: Bounds, label = ''): OcclusionMeasure => {
     const visible = clampToCanvas(canvas, bounds);
-    if (!visible) return 1;
+    if (!visible) return { coveredFraction: 1, centreCovered: true };
+    const expected = new Canvas(bounds.x2 - bounds.x1, bounds.y2 - bounds.y1, PALETTE.button);
+    if (label) {
+        const origin = centredTextOrigin({ x1: 0, y1: 0, x2: expected.width, y2: expected.height }, label);
+        drawText(expected, origin.x, origin.y, label, PALETTE.buttonText, { scale: TEXT_SCALE });
+    }
+    const covered = (x: number, y: number): boolean => colorDistance(canvas.getPixel(x, y), expected.getPixel(x - bounds.x1, y - bounds.y1)) > COLOR_TOLERANCE;
     let total = 0;
-    let buttonColoured = 0;
+    let coveredCount = 0;
     for (let y = visible.y1; y < visible.y2; y += 1) {
         for (let x = visible.x1; x < visible.x2; x += 1) {
             total += 1;
-            if (colorDistance(canvas.getPixel(x, y), PALETTE.button) <= COLOR_TOLERANCE) buttonColoured += 1;
+            if (covered(x, y)) coveredCount += 1;
         }
     }
-    return 1 - buttonColoured / total;
+    const centreX = Math.floor((bounds.x1 + bounds.x2) / 2);
+    const centreY = Math.floor((bounds.y1 + bounds.y2) / 2);
+    return { coveredFraction: coveredCount / total, centreCovered: covered(centreX, centreY) };
 };
 
 /** Error-red pixels that are not inside a tree-backed error node. */
@@ -86,7 +108,8 @@ export const extractVisualSignals = (
     image: RgbImage,
     source: ParsedPageSource,
     log: CheckpointLog,
-    disabledRules: ReadonlySet<RuleId> = new Set()
+    disabledRules: ReadonlySet<RuleId> = new Set(),
+    regressions: ReadonlySet<SeededRegression> = new Set()
 ): VisualAnalysis => {
     const canvas = Canvas.fromImage(image);
     const analysis: VisualAnalysis = { signals: [], defects: [], ambiguities: [] };
@@ -107,23 +130,27 @@ export const extractVisualSignals = (
             });
             analysis.ambiguities.push({ rule: 'V1_checkout_occlusion', detail: `checkout button bounds ${formatBounds(checkout.bounds)} extend past the screenshot; visibility cannot be measured` });
         } else if (checkout?.bounds && checkout.attributes.enabled !== 'false') {
-            const occluded = round(measureOcclusion(canvas, checkout.bounds));
-            const outcome = occluded >= OCCLUSION_DEFECT_THRESHOLD ? 'defect' : occluded >= OCCLUSION_AMBIGUOUS_THRESHOLD ? 'ambiguous' : 'ok';
+            const label = regressions.has('V1_ignore_button_label') ? '' : (checkout.text ?? '');
+            const measured = measureOcclusion(canvas, checkout.bounds, label);
+            const covered = round(measured.coveredFraction);
+            const hidden = measured.coveredFraction >= OCCLUSION_HIDDEN_AREA || measured.centreCovered;
+            const outcome = hidden ? 'defect' : measured.coveredFraction > 0 ? 'ambiguous' : 'ok';
             analysis.signals.push({
                 rule: 'V1_checkout_occlusion',
-                signal: 'checkout_occluded_fraction',
+                signal: 'checkout_covered_fraction',
                 region: formatBounds(checkout.bounds),
-                value: occluded,
-                threshold: `defect >= ${OCCLUSION_DEFECT_THRESHOLD}; ambiguous >= ${OCCLUSION_AMBIGUOUS_THRESHOLD}`,
+                value: covered,
+                threshold: `hidden if >= ${OCCLUSION_HIDDEN_AREA} or centre covered (centre covered: ${measured.centreCovered ? 'yes' : 'no'}); partially hidden if > 0`,
                 outcome
             });
+            const share = `${(covered * 100).toFixed(1)}% of the checkout button is covered`;
             if (outcome === 'defect') {
-                analysis.defects.push({ rule: 'V1_checkout_occlusion', defect: 'checkout_button_occluded', detail: `${Math.round(occluded * 100)}% of the checkout button is not button-coloured` });
+                analysis.defects.push({ rule: 'V1_checkout_occlusion', defect: 'checkout_button_occluded', detail: `${share}${measured.centreCovered ? ', including its centre' : ''}` });
             } else if (outcome === 'ambiguous') {
-                analysis.ambiguities.push({ rule: 'V1_checkout_occlusion', detail: `${Math.round(occluded * 100)}% of the checkout button is covered; usability cannot be decided from one frame` });
+                analysis.ambiguities.push({ rule: 'V1_checkout_occlusion', detail: `${share} and its centre is visible; usability cannot be decided from one frame` });
             }
         } else {
-            analysis.signals.push({ rule: 'V1_checkout_occlusion', signal: 'checkout_occluded_fraction', value: 'n/a', outcome: 'not_applicable' });
+            analysis.signals.push({ rule: 'V1_checkout_occlusion', signal: 'checkout_covered_fraction', value: 'n/a', outcome: 'not_applicable' });
         }
     }
 

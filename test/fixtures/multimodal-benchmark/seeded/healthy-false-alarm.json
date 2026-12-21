@@ -1,0 +1,48 @@
+{
+  "seed": "healthy-false-alarm",
+  "description": "Regression: rule V1 no longer knows the checkout button carries a label, so the label's own pixels count as covered. Every healthy cart then looks partly occluded (abstain), and B04 tips over the 50% line.",
+  "disabledRules": [],
+  "regressions": [
+    "V1_ignore_button_label"
+  ],
+  "labelOverrides": {},
+  "expectedGateFailure": {
+    "checks": [
+      {
+        "id": "G3_multimodal_min_accuracy",
+        "cases": [
+          "H01_healthy_qty1",
+          "H02_healthy_qty2",
+          "H03_healthy_with_toast",
+          "H04_healthy_qty3_other_product",
+          "L01_invisible_tap_interceptor",
+          "B04_just_under_half_cover"
+        ]
+      },
+      {
+        "id": "G4_screenshot_never_costs_a_case",
+        "cases": [
+          "H01_healthy_qty1",
+          "H02_healthy_qty2",
+          "H03_healthy_with_toast",
+          "H04_healthy_qty3_other_product"
+        ]
+      },
+      {
+        "id": "G7_abstain_and_fallback",
+        "cases": [
+          "B04_just_under_half_cover"
+        ]
+      },
+      {
+        "id": "G10_healthy_cases_pass",
+        "cases": [
+          "H01_healthy_qty1",
+          "H02_healthy_qty2",
+          "H03_healthy_with_toast",
+          "H04_healthy_qty3_other_product"
+        ]
+      }
+    ]
+  }
+}

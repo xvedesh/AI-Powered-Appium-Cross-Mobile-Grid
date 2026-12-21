@@ -9,7 +9,7 @@
  * Options: --seed <name>  --fixtures <dir>  --out <dir>  --allure <dir>  --no-allure  --generate
  */
 import path from 'node:path';
-import { loadSeed, runBenchmark, SeedConfig } from './benchmark';
+import { compareSeedExpectation, loadSeed, runBenchmark, SeedConfig } from './benchmark';
 import { DEFAULT_FIXTURE_ROOT, writeFixtures } from './fixtures';
 import { formatConsoleSummary, writeAllureResults, writeReports } from './report';
 import { resolveVisionAdapterConfig, VisionAdapterConfigError } from './visionAdapter';
@@ -92,10 +92,9 @@ export const main = (argv: string[], env: Record<string, string | undefined>): n
         console.log(`[report] allure results: ${posix(allureDir)} (${count} results). View: npx allure generate ${posix(allureDir)} -o allure-report/multimodal-benchmark${suffix} --clean`);
     }
     if (seed) {
-        const failedCheck = run.gate.checks.find((check) => check.id === seed?.expectedGateFailure.check);
-        console.log(
-            `[seed] expected gate failure: ${seed.expectedGateFailure.check} [${seed.expectedGateFailure.cases.join(', ')}] -> observed: ${failedCheck && !failedCheck.passed ? `yes [${failedCheck.cases.join(', ')}]` : 'no'}`
-        );
+        const comparison = compareSeedExpectation(seed, run.gate);
+        comparison.lines.forEach((line) => console.log(`[seed] ${line}`));
+        console.log(`[seed] failing checks ${comparison.matches ? 'match' : 'DO NOT match'} the seed expectation exactly`);
     }
     return run.gate.passed ? 0 : 1;
 };

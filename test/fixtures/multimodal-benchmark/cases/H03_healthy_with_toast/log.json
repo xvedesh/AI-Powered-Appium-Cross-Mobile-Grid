@@ -10,6 +10,9 @@
     "add \"SYNTHETIC BACKPACK\" to cart",
     "set quantity to 1",
     "open cart",
-    "capture checkpoint: page source + screenshot"
-  ]
+    "assert quantity and total text, assert no error element is displayed",
+    "tap checkout and wait for the checkout-info screen",
+    "capture page source + screenshot (at the checkpoint, or when a step failed)"
+  ],
+  "stepError": null
 }

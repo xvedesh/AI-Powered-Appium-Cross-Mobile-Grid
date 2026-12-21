@@ -3,16 +3,22 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import test from 'node:test';
-import { loadSeed, runBenchmark } from '../util/ai/multimodal/benchmark';
+import { analyzerModuleGraph, compareSeedExpectation, inputSignature, loadSeed, MODES, runBenchmark, SeedConfig } from '../util/ai/multimodal/benchmark';
 import { main, parseArgs } from '../util/ai/multimodal/cli';
-import { buildCaseArtifacts, corruptPng, DEFAULT_FIXTURE_ROOT, FILES, INPUT_KEYS, loadCases, loadCheckpointInput, readManifest, verifyFixtures, writeFixtures } from '../util/ai/multimodal/fixtures';
-import { evaluateGate } from '../util/ai/multimodal/gate';
+import { buildCaseArtifacts, corruptPng, DEFAULT_FIXTURE_ROOT, FILES, INPUT_KEYS, loadCases, loadCheckpointInput, LOG_KEYS, readManifest, verifyFixtures, writeFixtures } from '../util/ai/multimodal/fixtures';
+import { evaluateGate, FORBIDDEN_ANALYZER_MODULES, GATE_THRESHOLDS } from '../util/ai/multimodal/gate';
 import { checkLabel } from '../util/ai/multimodal/labelIntegrity';
 import { PngDecodeError, decodePng } from '../util/ai/multimodal/png';
 import { buildScorecard, formatConsoleSummary, renderHtml, writeAllureResults, writeReports } from '../util/ai/multimodal/report';
 import { DATASET_VERSION, SCENES } from '../util/ai/multimodal/scenes';
-import { computeModeMetrics, scoreCase, wilson95 } from '../util/ai/multimodal/scoring';
+import { computeCeiling, computeModeMetrics, scoreCase } from '../util/ai/multimodal/scoring';
+import { analyzeCheckpoint } from '../util/ai/multimodal/analyzer';
 import { CaseLabel } from '../util/ai/multimodal/types';
+
+// These tests pin invariants and floors, not exact counts: the counts come from the case mix and
+// are printed by `npm run benchmark` (and recorded in the run evidence), so adding a case does
+// not require editing numbers here. Exact expectations are kept only where they are the point:
+// the seeded runs must fail exactly the checks and cases their seed files name.
 import { buildVisionRequest, resolveVisionAdapterConfig, runVisionAdapter, VisionAdapterConfigError } from '../util/ai/multimodal/visionAdapter';
 
 const ROOT = DEFAULT_FIXTURE_ROOT;
@@ -78,11 +84,17 @@ test('dataset: regenerating fixtures never touches hand-authored labels', () => 
     assert.deepEqual(verifyFixtures(dir).mismatches, []);
 });
 
-test('dataset: analyzer input carries only page source, screenshot, log and id, and is frozen', () => {
+test('dataset: analyzer input carries only page source, screenshot and log (no case id), deeply frozen', () => {
     const input = loadCheckpointInput(path.join(ROOT, 'cases', 'H01_healthy_qty1'), 'H01_healthy_qty1');
     assert.deepEqual(Object.keys(input).sort(), [...INPUT_KEYS].sort());
-    assert.ok(Object.isFrozen(input));
+    assert.equal('caseId' in input, false);
+    assert.ok(Object.isFrozen(input) && Object.isFrozen(input.log) && Object.isFrozen(input.log.expected));
     assert.equal(JSON.stringify(input.log).includes('verdict'), false);
+    assert.equal(JSON.stringify(input.log).includes('H01'), false);
+    for (const c of loadCases(ROOT)) {
+        assert.ok(Object.keys(c.input.log).every((key) => (LOG_KEYS as readonly string[]).includes(key)), c.caseId);
+        assert.equal(c.input.log.stepError !== null, c.label.deterministic.checkoutAssertion === 'failed', `${c.caseId}: step error iff the deterministic check failed`);
+    }
     assert.throws(() => loadCheckpointInput(tempDir('empty'), 'X'), /log\.json is required/);
 });
 
@@ -101,7 +113,12 @@ test('labels: each integrity rule fires on a contradicting label', () => {
     };
 
     assert.ok(issues('H01_healthy_qty1', (l) => { l.caseId = 'other'; }).includes('caseId matches fixture directory'));
-    assert.ok(issues('H01_healthy_qty1', (l) => { l.labelVersion = 2; }).includes('labelVersion'));
+    assert.ok(issues('H01_healthy_qty1', (l) => { l.labelVersion = 1; }).includes('labelVersion'));
+    assert.ok(issues('H01_healthy_qty1', (l) => { l.deterministic.checkoutAssertion = 'failed'; }).includes('deterministic failed <=> log.stepError present'));
+    assert.ok(issues('A04_transition_ambiguous', (l) => { delete l.expected.abstainReason; }).includes('abstain verdict names a known abstain reason'));
+    assert.ok(issues('A05_partial_occlusion_ambiguous', (l) => { l.expected.abstainReason = 'screenshot_unavailable'; }).includes('abstain reason agrees with the app-state notes'));
+    assert.ok(issues('T01_tree_error_banner', (l) => { l.expected.abstainReason = 'xml_unavailable'; }).includes('only abstain verdicts name an abstain reason'));
+    assert.ok(issues('B04_just_under_half_cover', (l) => { l.expected = { verdict: 'pass' }; }).includes('partially hidden checkout is not a pass'));
     assert.ok(issues('H01_healthy_qty1', (l) => { l.labeledBy = ''; }).includes('labeledBy present'));
     assert.ok(issues('H01_healthy_qty1', (l) => { (l.deterministic as { checkoutAssertion: string }).checkoutAssertion = 'maybe'; }).includes('deterministic.checkoutAssertion'));
     assert.ok(issues('H01_healthy_qty1', (l) => { l.expected = { verdict: 'fail' }; }).includes('fail verdict names a defect'));
@@ -124,68 +141,154 @@ test('labels: each integrity rule fires on a contradicting label', () => {
     assert.ok(issues('V02_error_banner_not_in_tree', (l) => { l.appState.errorVisible = false; }).includes('label.appState.errorVisible matches fixture renderedFacts.errorVisible'));
 });
 
-test('scoring: Wilson interval, correctness requires the defect class, outcome disagreement', () => {
-    assert.deepEqual(wilson95(22, 23), [0.7901, 0.9923]);
-    assert.deepEqual(wilson95(11, 23), [0.2924, 0.6704]);
-    assert.deepEqual(wilson95(0, 0), [0, 0]);
-
+test('scoring: correctness needs defect and abstain reason; n/a and verdict-only accuracy; information ceiling', () => {
     const label = clean.cases.find((c) => c.caseId === 'V05_quantity_render_mismatch')?.label as CaseLabel;
-    const result = clean.results.find((r) => r.caseId === 'V05_quantity_render_mismatch' && r.mode === 'xml_screenshot');
+    const result = clean.results.find((r) => r.caseId === 'V05_quantity_render_mismatch' && r.mode === 'tree_screenshot');
     assert.ok(result);
     const right = scoreCase(label, result);
     assert.equal(right.correct, true);
     assert.equal(right.outcomeDisagreement, true);
     const wrongDefect = scoreCase(label, { ...result, defect: 'total_blank' });
     assert.equal(wrongDefect.correct, false);
+    assert.equal(wrongDefect.verdictCorrect, true);
     const passed = scoreCase(label, { ...result, verdict: 'pass', defect: undefined });
     assert.equal(passed.falsePass, true);
-    assert.equal(computeModeMetrics('xml_only', []).selectiveAccuracy, null);
+
+    const abstainLabel = clean.cases.find((c) => c.caseId === 'A05_partial_occlusion_ambiguous')?.label as CaseLabel;
+    const abstained = clean.results.find((r) => r.caseId === 'A05_partial_occlusion_ambiguous' && r.mode === 'tree_screenshot');
+    assert.ok(abstained);
+    assert.equal(scoreCase(abstainLabel, abstained).correct, true);
+    assert.equal(scoreCase(abstainLabel, { ...abstained, abstainReason: 'screenshot_unavailable' }).correct, false, 'the abstain reason is scored');
+
+    const unusable = clean.cases.find((c) => c.caseId === 'A01_screenshot_missing')?.label as CaseLabel;
+    const treeOnly = clean.results.find((r) => r.caseId === 'A01_screenshot_missing' && r.mode === 'tree_only');
+    assert.ok(treeOnly);
+    assert.equal(scoreCase(unusable, treeOnly).applicable, false, 'tree_only is not scored on an answer about the screenshot');
+
+    const ceiling = computeCeiling([
+        { caseId: 'a', signature: 's1', expected: 'pass' },
+        { caseId: 'b', signature: 's1', expected: 'fail/x' },
+        { caseId: 'c', signature: 's1', expected: 'fail/x' },
+        { caseId: 'd', signature: 's2', expected: 'pass' }
+    ]);
+    assert.deepEqual([ceiling.correct, ceiling.n, ceiling.sharedInputGroups.length], [3, 4, 1]);
+    assert.equal(computeModeMetrics('tree_only', [], ceiling).selectiveAccuracy, null);
 });
 
-test('clean run: per-mode accuracy and abstention on the same 23 labelled cases', () => {
-    const { xml_only: xo, xml_screenshot: xs } = clean.metrics;
-    assert.deepEqual([xo.n, xo.correct, xo.abstained, xo.falsePasses], [23, 11, 2, 8]);
-    assert.deepEqual([xs.n, xs.correct, xs.abstained, xs.falsePasses], [23, 22, 6, 1]);
-    assert.deepEqual(xs.falsePassCases, ['L01_invisible_tap_interceptor']);
-    assert.deepEqual(xs.excludingAbstainExpected, { n: 17, correct: 16, accuracy: 0.9412 });
-    assert.deepEqual(xo.byClass.visual_only_defect, { n: 7, correct: 0 });
-    assert.deepEqual(xs.byClass.visual_only_defect, { n: 7, correct: 7 });
+test('clean run: invariants (gate, healthy cases, visual defects, ceilings) instead of pinned counts', () => {
+    const { tree_only: to, tree_screenshot: ts } = clean.metrics;
     assert.equal(clean.gate.passed, true);
-    assert.equal(clean.gate.checks.length, 10);
-    assert.deepEqual(
-        clean.outcomeDisagreements.map((d) => d.caseId),
-        ['V02_error_banner_not_in_tree', 'V03_total_blank', 'V04_total_truncated', 'V05_quantity_render_mismatch', 'V07_total_render_mismatch', 'L01_invisible_tap_interceptor']
-    );
+    assert.equal(clean.gate.checks.length, 11);
+    assert.equal(clean.cases.length, SCENES.length);
+    assert.ok(ts.accuracy >= GATE_THRESHOLDS.multimodalMinAccuracy);
+
+    const scoresOf = (caseId: string) => clean.scores.filter((s) => s.caseId === caseId);
+    for (const c of clean.cases.filter((x) => x.label.class === 'healthy')) {
+        assert.ok(scoresOf(c.caseId).every((s) => s.actualVerdict === 'pass'), `${c.caseId}: no false alarm or abstention`);
+    }
+    for (const c of clean.cases.filter((x) => x.label.class === 'visual_only_defect')) {
+        assert.ok(scoresOf(c.caseId).find((s) => s.mode === 'tree_screenshot')?.correct, `${c.caseId}: detected with the labelled defect`);
+    }
+    for (const mode of MODES) {
+        const m = clean.metrics[mode];
+        assert.ok(m.correct <= m.ceiling.correct, `${mode}: accuracy cannot exceed its information ceiling`);
+        assert.equal(m.n + m.notApplicable.length, clean.cases.length);
+    }
+    // The screenshot never costs a case, and its only false passes are documented limitations.
+    for (const s of clean.scores.filter((x) => x.mode === 'tree_only' && x.applicable && x.correct)) {
+        assert.ok(scoresOf(s.caseId).find((x) => x.mode === 'tree_screenshot')?.correct, s.caseId);
+    }
+    const limitations = new Set(clean.cases.filter((c) => c.label.class === 'known_limitation').map((c) => c.caseId));
+    assert.ok(ts.falsePassCases.every((caseId) => limitations.has(caseId)));
+    // tree_only is n/a exactly where the expected answer is about the screenshot.
+    assert.deepEqual(to.notApplicable, clean.cases.filter((c) => c.label.expected.abstainReason === 'screenshot_unavailable').map((c) => c.caseId));
+    assert.deepEqual(ts.notApplicable, []);
+    // tree_only really ignores the screenshot: same answers with every screenshot removed.
+    for (const c of clean.cases) {
+        const without = analyzeCheckpoint({ ...c.input, screenshotPng: null }, 'tree_only');
+        const original = clean.results.find((r) => r.caseId === c.caseId && r.mode === 'tree_only');
+        assert.deepEqual([without.verdict, without.defect, without.abstainReason], [original?.verdict, original?.defect, original?.abstainReason], c.caseId);
+        assert.equal(inputSignature({ ...c.input, screenshotPng: null }, 'tree_only'), inputSignature(c.input, 'tree_only'));
+    }
+    // Every disagreement with the deterministic outcome is a labelled visual defect the tree cannot show, or documented.
+    for (const d of clean.outcomeDisagreements) {
+        const c = clean.cases.find((x) => x.caseId === d.caseId);
+        assert.ok(d.known || (c?.label.class === 'visual_only_defect' && d.deterministic === 'passed'), d.caseId);
+    }
     assert.equal(clean.provenance.run, 'local');
     assert.equal(runBenchmark({ fixtureRoot: ROOT, env: { GITHUB_ACTIONS: 'true' } }).provenance.run, 'remote CI (GitHub Actions)');
 });
 
-test('seeded regression "visual-rule-removed" fails G5 for V01 and V06 by name', () => {
-    const seed = loadSeed(ROOT, 'visual-rule-removed');
-    const run = runBenchmark({ fixtureRoot: ROOT, seed });
-    const g5 = run.gate.checks.find((c) => c.id === 'G5_visual_defects_detected');
-    assert.equal(run.gate.passed, false);
-    assert.equal(g5?.passed, false);
-    assert.deepEqual(g5?.cases, seed.expectedGateFailure.cases);
-    assert.match(g5?.actual ?? '', /V01_overlay_covers_checkout: expected fail\/checkout_button_occluded, actual pass/);
-});
+const SEEDS = ['visual-rule-removed', 'mislabel', 'healthy-false-alarm'];
 
-test('seeded mislabel fails only G1 (label integrity) for V02, while accuracy alone would still pass', () => {
-    const seed = loadSeed(ROOT, 'mislabel');
-    const run = runBenchmark({ fixtureRoot: ROOT, seed });
-    const failing = run.gate.checks.filter((c) => !c.passed).map((c) => c.id);
-    assert.deepEqual(failing, ['G1_label_integrity']);
-    assert.deepEqual(run.gate.checks[1].cases, ['V02_error_banner_not_in_tree']);
-    assert.ok(run.metrics.xml_screenshot.accuracy >= 0.9, 'the mislabel is invisible to the accuracy threshold');
+for (const name of SEEDS) {
+    test(`seeded run "${name}" fails exactly the checks and cases its seed file names`, () => {
+        const seed = loadSeed(ROOT, name);
+        const run = runBenchmark({ fixtureRoot: ROOT, seed });
+        assert.equal(run.gate.passed, false);
+        const comparison = compareSeedExpectation(seed, run.gate);
+        assert.ok(comparison.matches, comparison.lines.join('\n'));
+    });
+}
+
+test('seeded runs: the named reasons are the ones a reviewer would expect', () => {
+    const removed = runBenchmark({ fixtureRoot: ROOT, seed: loadSeed(ROOT, 'visual-rule-removed') });
+    assert.match(removed.gate.checks.find((c) => c.id === 'G5_visual_defects_detected')?.actual ?? '', /V01_overlay_covers_checkout: expected fail\/checkout_button_occluded, actual fail\/unexplained_step_failure/);
+
+    const mislabel = runBenchmark({ fixtureRoot: ROOT, seed: loadSeed(ROOT, 'mislabel') });
+    assert.ok(mislabel.gate.checks.find((c) => c.id === 'G3_multimodal_min_accuracy')?.passed, 'the mislabel is invisible to the accuracy threshold alone');
+
+    const healthy = runBenchmark({ fixtureRoot: ROOT, seed: loadSeed(ROOT, 'healthy-false-alarm') });
+    assert.match(healthy.gate.checks.find((c) => c.id === 'G10_healthy_cases_pass')?.actual ?? '', /H01_healthy_qty1: tree_screenshot abstain\/partial_occlusion_ambiguous/);
     assert.throws(() => loadSeed(ROOT, 'does-not-exist'), /Unknown seed/);
 });
 
-test('gate: input isolation, missing known mismatch and unexpected false passes are reported', () => {
-    const leaky = clean.cases.map((c, i) => (i === 0 ? { ...c, input: { ...c.input, label: c.label } as unknown as typeof c.input } : c));
-    const g2 = evaluateGate({ ...clean, cases: leaky }).checks.find((c) => c.id === 'G2_input_isolation');
-    assert.equal(g2?.passed, false);
-    assert.deepEqual(g2?.cases, ['H01_healthy_qty1']);
+test('seed comparison is exact: an extra, a missing or a different-case check is a mismatch', () => {
+    const seed = loadSeed(ROOT, 'mislabel');
+    const run = runBenchmark({ fixtureRoot: ROOT, seed });
+    const withExpected = (checks: SeedConfig['expectedGateFailure']['checks']): SeedConfig => ({ ...seed, expectedGateFailure: { checks } });
+    const exact = seed.expectedGateFailure.checks;
+    assert.equal(compareSeedExpectation(seed, run.gate).matches, true);
+    const missing = compareSeedExpectation(withExpected(exact.slice(1)), run.gate);
+    assert.equal(missing.matches, false);
+    assert.ok(missing.lines.some((l) => /UNEXPECTED/.test(l)));
+    const extra = compareSeedExpectation(withExpected([...exact, { id: 'G5_visual_defects_detected', cases: [] }]), run.gate);
+    assert.ok(extra.lines.some((l) => /MISSING/.test(l)));
+    const differ = compareSeedExpectation(withExpected(exact.map((c, i) => (i === 0 ? { ...c, cases: [...c.cases, 'H01_healthy_qty1'] } : c))), run.gate);
+    assert.ok(differ.lines.some((l) => /CASES DIFFER/.test(l)));
+    assert.equal(compareSeedExpectation(withExpected([]), clean.gate).matches, false, 'a passing gate never matches a seed');
+});
 
+test('gate G10: one healthy false alarm fails G10 (and G4) while G3 still passes', () => {
+    const flipped = clean.scores.map((s) =>
+        s.caseId === 'H01_healthy_qty1' && s.mode === 'tree_screenshot' ? { ...s, actualVerdict: 'abstain' as const, abstainReason: 'partial_occlusion_ambiguous', correct: false } : s
+    );
+    const metrics = { ...clean.metrics, tree_screenshot: computeModeMetrics('tree_screenshot', flipped, clean.metrics.tree_screenshot.ceiling) };
+    const gate = evaluateGate({ ...clean, scores: flipped, metrics });
+    const status = (id: string) => gate.checks.find((c) => c.id === id);
+    assert.equal(status('G3_multimodal_min_accuracy')?.passed, true, 'the threshold alone tolerates the miss');
+    assert.equal(status('G10_healthy_cases_pass')?.passed, false);
+    assert.deepEqual(status('G10_healthy_cases_pass')?.cases, ['H01_healthy_qty1']);
+    assert.deepEqual(status('G4_screenshot_never_costs_a_case')?.cases, ['H01_healthy_qty1']);
+});
+
+test('gate G2: case id, label fields, extra log keys and a scorer-side import in the analyzer graph all fail isolation', () => {
+    const graph = analyzerModuleGraph();
+    assert.ok(graph.includes('analyzer') && graph.includes('visualSignals'));
+    assert.deepEqual(graph.filter((m) => (FORBIDDEN_ANALYZER_MODULES as readonly string[]).includes(m)), []);
+
+    const g2 = (patch: Partial<Parameters<typeof evaluateGate>[0]>) => evaluateGate({ ...clean, ...patch }).checks.find((c) => c.id === 'G2_input_isolation');
+    const leaky = clean.cases.map((c, i) => (i === 0 ? { ...c, input: { ...c.input, label: c.label } as unknown as typeof c.input } : c));
+    assert.deepEqual(g2({ cases: leaky })?.cases, ['H01_healthy_qty1']);
+    const withId = clean.cases.map((c, i) => (i === 1 ? { ...c, input: { ...c.input, caseId: c.caseId } as unknown as typeof c.input } : c));
+    assert.deepEqual(g2({ cases: withId })?.cases, ['H02_healthy_qty2']);
+    const extraLog = clean.cases.map((c, i) => (i === 2 ? { ...c, input: { ...c.input, log: { ...c.input.log, verdict: 'pass' } } as unknown as typeof c.input } : c));
+    assert.match(g2({ cases: extraLog })?.actual ?? '', /unexpected log keys verdict/);
+    assert.match(g2({ analyzerModules: [...graph, 'scenes'] })?.actual ?? '', /analyzer loads scenes/);
+    assert.equal(g2({ analyzerModules: [] })?.passed, false);
+});
+
+test('gate: missing known mismatch, unexpected false passes, lost fallback marker and tree misses are reported', () => {
     const noMismatch = clean.cases.map((c) => ({ ...c, label: { ...c.label, knownOutcomeMismatch: undefined } }));
     const g8 = evaluateGate({ ...clean, cases: noMismatch }).checks.find((c) => c.id === 'G8_known_outcome_mismatch');
     assert.equal(g8?.passed, false);
@@ -194,34 +297,47 @@ test('gate: input isolation, missing known mismatch and unexpected false passes 
     const flipped = clean.scores.map((s) => (s.caseId === 'V05_quantity_render_mismatch' ? { ...s, actualVerdict: 'pass' as const, correct: false } : s));
     const g8b = evaluateGate({ ...clean, scores: flipped }).checks.find((c) => c.id === 'G8_known_outcome_mismatch');
     assert.equal(g8b?.passed, false);
-    assert.match(g8b?.actual ?? '', /xml_screenshot expected fail\/quantity_render_mismatch/);
+    assert.match(g8b?.actual ?? '', /tree_screenshot expected fail\/quantity_render_mismatch/);
 
-    const noMarker = clean.scores.map((s) => (s.caseId === 'A01_screenshot_missing' && s.mode === 'xml_screenshot' ? { ...s, fallback: null } : s));
+    const noMarker = clean.scores.map((s) => (s.caseId === 'A01_screenshot_missing' && s.mode === 'tree_screenshot' ? { ...s, fallback: null } : s));
     const g7 = evaluateGate({ ...clean, scores: noMarker }).checks.find((c) => c.id === 'G7_abstain_and_fallback');
     assert.match(g7?.actual ?? '', /A01_screenshot_missing: expected SCREENSHOT_UNAVAILABLE marker/);
 
-    const treeMiss = clean.scores.map((s) => (s.caseId === 'T01_tree_error_banner' && s.mode === 'xml_only' ? { ...s, correct: false } : s));
+    const wrongReason = clean.scores.map((s) => (s.caseId === 'A04_transition_ambiguous' && s.mode === 'tree_screenshot' ? { ...s, abstainReason: 'xml_unavailable' } : s));
+    assert.match(evaluateGate({ ...clean, scores: wrongReason }).checks.find((c) => c.id === 'G7_abstain_and_fallback')?.actual ?? '', /A04_transition_ambiguous: expected abstain\/ambiguous_screen_state, actual abstain\/xml_unavailable/);
+
+    const treeMiss = clean.scores.map((s) => (s.caseId === 'T01_tree_error_banner' && s.mode === 'tree_only' ? { ...s, correct: false } : s));
     assert.equal(evaluateGate({ ...clean, scores: treeMiss }).checks.find((c) => c.id === 'G6_tree_defects_both_modes')?.passed, false);
+
+    const lost = clean.scores.map((s) => (s.caseId === 'T01_tree_error_banner' && s.mode === 'tree_screenshot' ? { ...s, correct: false } : s));
+    assert.deepEqual(evaluateGate({ ...clean, scores: lost }).checks.find((c) => c.id === 'G4_screenshot_never_costs_a_case')?.cases, ['T01_tree_error_banner']);
 });
 
 test('reports: scorecard, HTML and console summary carry the decision rule, provenance and evidence', () => {
     const scorecard = buildScorecard(clean);
     assert.equal(scorecard.decisionRule, 'Diagnostic only. The deterministic Appium/app result decides checkout success.');
-    assert.equal(scorecard.cases.length, 23);
+    assert.equal(scorecard.cases.length, SCENES.length);
     const v05 = scorecard.cases.find((c) => c.caseId === 'V05_quantity_render_mismatch');
-    assert.equal(v05?.modes.xml_screenshot.triage?.failureCategory, 'app_bug');
+    assert.equal(v05?.modes.tree_screenshot.triage?.failureCategory, 'app_bug');
+    assert.equal(scorecard.cases.find((c) => c.caseId === 'A01_screenshot_missing')?.modes.tree_only.correct, null, 'n/a is not scored');
     assert.equal(v05?.inputs.screenshot, 'cases/V05_quantity_render_mismatch/screen.png');
     assert.equal(scorecard.cases.find((c) => c.caseId === 'A01_screenshot_missing')?.inputs.screenshot, null);
 
     const html = renderHtml(clean);
     assert.match(html, /Diagnostic only\./);
+    assert.match(html, /not wired into the WDIO hooks or postRunAIAnalyzer/);
+    assert.match(html, /information ceiling/);
+    assert.doesNotMatch(html, /Wilson|95% CI/);
     assert.match(html, /data:image\/png;base64,/);
     assert.match(html, /corrupt: CRC mismatch/);
     assert.match(html, /&lt;hierarchy/);
 
     const summary = formatConsoleSummary(clean);
-    assert.match(summary, /\[gate\] PASSED 10\/10 checks/);
-    assert.match(summary, /known outcome mismatch V05_quantity_render_mismatch: deterministic checkout=passed, xml_only=pass, xml_screenshot=fail\(quantity_render_mismatch\)/);
+    assert.match(summary, /\[gate\] PASSED 11\/11 checks/);
+    assert.match(summary, /known outcome mismatch V05_quantity_render_mismatch: deterministic checkout=passed, tree_only=pass, tree_screenshot=fail\(quantity_render_mismatch\)/);
+    assert.match(summary, /tree_only identical input: .*-> at most \d+\/\d+ right/);
+    assert.match(summary, /Demo results on a hand-designed synthetic case set/);
+    assert.doesNotMatch(summary, /Wilson|95% CI/);
 });
 
 test('reports: files are written, and Allure cleanup only removes files the writer owns', () => {
@@ -231,14 +347,16 @@ test('reports: files are written, and Allure cleanup only removes files the writ
 
     const allure = tempDir('allure');
     fs.writeFileSync(path.join(allure, 'keep-me.txt'), 'unrelated');
+    const expectedResults = SCENES.length * MODES.length + 1;
     const count = writeAllureResults(clean, allure, 1);
-    assert.equal(count, 47);
-    assert.equal(writeAllureResults(clean, allure, 1), 47);
+    assert.equal(count, expectedResults);
+    assert.equal(writeAllureResults(clean, allure, 1), expectedResults);
     assert.ok(fs.existsSync(path.join(allure, 'keep-me.txt')));
     const results = fs.readdirSync(allure).filter((f) => f.endsWith('-result.json'));
-    assert.equal(results.length, 47);
-    const sample = JSON.parse(fs.readFileSync(path.join(allure, results[0]), 'utf8'));
-    assert.ok(['passed', 'failed'].includes(sample.status));
+    assert.equal(results.length, expectedResults);
+    const statuses = results.map((f) => JSON.parse(fs.readFileSync(path.join(allure, f), 'utf8')).status as string);
+    assert.ok(statuses.every((st) => ['passed', 'failed', 'skipped'].includes(st)));
+    assert.equal(statuses.filter((st) => st === 'skipped').length, clean.metrics.tree_only.notApplicable.length, 'n/a results are skipped, not failed');
 });
 
 test('cli: argument parsing and exit codes (0 clean, 1 seeded, 2 usage)', () => {
@@ -249,7 +367,8 @@ test('cli: argument parsing and exit codes (0 clean, 1 seeded, 2 usage)', () => 
     assert.equal(quiet(() => main([...args, '--seed', 'visual-rule-removed'], {})).value, 1);
     const seededMislabel = quiet(() => main([...args, '--no-allure', '--seed', 'mislabel'], {}));
     assert.equal(seededMislabel.value, 1);
-    assert.match(seededMislabel.out, /\[seed\] expected gate failure: G1_label_integrity \[V02_error_banner_not_in_tree\] -> observed: yes/);
+    assert.match(seededMislabel.out, /\[seed\] G1_label_integrity: expected fail \[V02_error_banner_not_in_tree\], actual fail \[V02_error_banner_not_in_tree\] -> match/);
+    assert.match(seededMislabel.out, /\[seed\] failing checks match the seed expectation exactly/);
     assert.equal(quiet(() => main(['--bogus'], {})).value, 2);
     assert.equal(quiet(() => main(['--seed'], {})).value, 2);
     assert.equal(quiet(() => main(['--seed', 'nope'], {})).value, 2);

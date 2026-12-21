@@ -52,6 +52,15 @@ export const TRIAGE_RULES: Record<DefectClass, TriageRule> = {
         productBug: false,
         automationIssue: false,
         action: 'Inspect window layers (dumpsys window) for a transparent window over the app.'
+    },
+    // Category and ownership are replaced by the existing fallback classifier's view of the step
+    // error (see toFailureAnalysisResult); these values apply only if that is missing.
+    unexplained_step_failure: {
+        category: 'unknown',
+        ownership: 'unknown',
+        productBug: false,
+        automationIssue: false,
+        action: 'Neither the tree nor the screen shows why the step failed: check window layers, timing and the device log for this step.'
     }
 };
 
@@ -83,16 +92,18 @@ export const toFailureAnalysisResult = (result: AnalyzerResult): FailureAnalysis
     }
 
     const rule = TRIAGE_RULES[result.defect as DefectClass];
+    const existing = result.defect === 'unexplained_step_failure' ? result.evidence.stepError?.existingClassifier : undefined;
+    if (result.evidence.stepError) evidence.push(`step error ${result.evidence.stepError.name}: ${result.evidence.stepError.message.split('\n')[0]}`);
     return {
-        failureCategory: rule.category,
+        failureCategory: (existing?.category as FailureCategory | undefined) ?? rule.category,
         probableRootCause: result.summary,
         confidenceScore: result.confidence,
         evidence,
         recommendedActions: [rule.action],
-        likelyOwnership: rule.ownership,
+        likelyOwnership: (existing?.ownership as FailureOwnership | undefined) ?? rule.ownership,
         shortSummary: `${result.mode}: ${result.defect}`,
         detailedSummary: `${result.summary} Diagnostic only: the deterministic Appium/app assertion decides checkout success.`,
-        isLikelyFlaky: false,
+        isLikelyFlaky: existing?.flaky ?? false,
         isLikelyAutomationIssue: rule.automationIssue,
         isLikelyProductBug: rule.productBug,
         analysisSource: 'fallback'

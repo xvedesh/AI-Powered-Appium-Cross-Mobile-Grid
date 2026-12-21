@@ -6,7 +6,10 @@
     "V02_error_banner_not_in_tree": "seeded/mislabel/V02_error_banner_not_in_tree.label.json"
   },
   "expectedGateFailure": {
-    "check": "G1_label_integrity",
-    "cases": ["V02_error_banner_not_in_tree"]
+    "checks": [
+      { "id": "G1_label_integrity", "cases": ["V02_error_banner_not_in_tree"] },
+      { "id": "G4_screenshot_never_costs_a_case", "cases": ["V02_error_banner_not_in_tree"] },
+      { "id": "G10_healthy_cases_pass", "cases": ["V02_error_banner_not_in_tree"] }
+    ]
   }
 }

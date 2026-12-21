@@ -4,7 +4,7 @@
  * "button", "overlay" or "error". That is what makes the visual signal deterministic, and also
  * why it only works on screens drawn with this contract (see docs/benchmark/multimodal-benchmark.md).
  */
-import { Rgb } from './canvas';
+import { glyphAdvance, GLYPH_ROWS, Rgb } from './canvas';
 import { Bounds } from './types';
 
 export const SCREEN = { width: 360, height: 640 } as const;
@@ -76,6 +76,18 @@ export const RESOURCE_IDS = {
 
 /** Where drawText puts the first glyph of a text node. */
 export const textOrigin = (bounds: Bounds): { x: number; y: number } => ({ x: bounds.x1 + TEXT_PAD_X, y: bounds.y1 + TEXT_PAD_Y });
+
+/** Width in pixels of a text run drawn at TEXT_SCALE. */
+export const textWidth = (value: string): number => value.length * glyphAdvance(TEXT_SCALE) - TEXT_SCALE;
+
+/**
+ * Origin of a text run centred in bounds. The renderer draws button and overlay labels this way,
+ * and rule V1 uses it to know which pixels of an uncovered checkout button are label text.
+ */
+export const centredTextOrigin = (bounds: Bounds, value: string): { x: number; y: number } => ({
+    x: bounds.x1 + Math.floor((bounds.x2 - bounds.x1 - textWidth(value)) / 2),
+    y: bounds.y1 + Math.floor((bounds.y2 - bounds.y1 - GLYPH_ROWS * TEXT_SCALE) / 2)
+});
 
 export const formatBounds = (b: Bounds): string => `[${b.x1},${b.y1}][${b.x2},${b.y2}]`;
 

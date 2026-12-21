@@ -1,12 +1,13 @@
 /**
  * Label integrity. Labels are hand-authored and read only by the scorer. Two independent checks:
  *   1. internal consistency: the expected verdict agrees with the labeller's own app-state notes
- *   2. fixture agreement:    the app-state notes agree with what the generator actually drew
- *                            (manifest renderedFacts)
+ *   2. fixture agreement:    the app-state notes agree with the manifest renderedFacts, which are
+ *                            computed from the scene specification the renderer draws (geometry
+ *                            and flags), not read back from the pixels
  * A mislabelled case fails here by name before any accuracy number is computed.
  */
 import { ManifestCase } from './fixtures';
-import { CaseLabel, CheckpointLog, DefectClass } from './types';
+import { AbstainReason, CaseLabel, CheckpointLog, DefectClass } from './types';
 
 export const VISUAL_DEFECTS: readonly DefectClass[] = [
     'checkout_button_occluded',
@@ -25,7 +26,10 @@ export const TREE_DEFECTS: readonly DefectClass[] = [
     'checkout_button_disabled'
 ];
 
-export const LABEL_VERSION = 1;
+/** v2: abstain labels name the expected abstain reason; deterministic failures match log.stepError. */
+export const LABEL_VERSION = 2;
+
+export const ABSTAIN_REASONS: readonly AbstainReason[] = ['xml_unavailable', 'ambiguous_screen_state', 'screenshot_unavailable', 'partial_occlusion_ambiguous'];
 
 export type LabelIssue = { caseId: string; check: string; expected: string; actual: string };
 
@@ -45,10 +49,20 @@ export const checkLabel = (label: CaseLabel, log: CheckpointLog, manifest: Manif
     if (!label.deterministic || !['passed', 'failed'].includes(label.deterministic.checkoutAssertion)) {
         issue('deterministic.checkoutAssertion', 'passed|failed', label.deterministic?.checkoutAssertion);
     }
+    // The input log carries the step error a failed deterministic check reports, and nothing else.
+    const loggedFailure = log.stepError !== null && log.stepError !== undefined;
+    if ((label.deterministic?.checkoutAssertion === 'failed') !== loggedFailure) {
+        issue('deterministic failed <=> log.stepError present', label.deterministic?.checkoutAssertion === 'failed' ? 'step error in log' : 'no step error in log', loggedFailure ? 'step error in log' : 'no step error in log');
+    }
 
     // 1. Internal consistency.
     if (expected.verdict === 'fail' && !expected.defect) issue('fail verdict names a defect', 'defect class', '(none)');
     if (expected.verdict !== 'fail' && expected.defect) issue('only fail verdicts name a defect', '(none)', expected.defect);
+    if (expected.verdict === 'abstain' && !(expected.abstainReason && ABSTAIN_REASONS.includes(expected.abstainReason))) {
+        issue('abstain verdict names a known abstain reason', ABSTAIN_REASONS.join('|'), expected.abstainReason ?? '(none)');
+    }
+    if (expected.verdict !== 'abstain' && expected.abstainReason) issue('only abstain verdicts name an abstain reason', '(none)', expected.abstainReason);
+    if (appState.checkoutButton === 'partially_hidden' && expected.verdict === 'pass') issue('partially hidden checkout is not a pass', 'fail|abstain', 'pass');
     if (appState.errorVisible === true && expected.verdict === 'pass') issue('visible error is not a pass', 'fail|abstain', 'pass');
     if ((appState.checkoutButton === 'hidden' || appState.checkoutButton === 'absent') && expected.verdict === 'pass') {
         issue(`checkout button ${appState.checkoutButton} is not a pass`, 'fail|abstain', 'pass');
@@ -81,9 +95,19 @@ export const checkLabel = (label: CaseLabel, log: CheckpointLog, manifest: Manif
                 issue('tree_visible_defect => fail with a tree defect class', 'fail/<tree defect>', `${expected.verdict}/${expected.defect ?? ''}`);
             }
             break;
-        case 'abstain_expected':
+        case 'abstain_expected': {
             if (expected.verdict !== 'abstain') issue('abstain_expected => verdict abstain', 'abstain', expected.verdict);
+            const implied: AbstainReason | null =
+                appState.screen === 'cart_to_checkout_transition'
+                    ? 'ambiguous_screen_state'
+                    : !appState.screenshotUsable
+                        ? 'screenshot_unavailable'
+                        : appState.checkoutButton === 'partially_hidden'
+                            ? 'partial_occlusion_ambiguous'
+                            : null;
+            if (implied && expected.abstainReason !== implied) issue('abstain reason agrees with the app-state notes', implied, expected.abstainReason ?? '(none)');
             break;
+        }
         case 'known_limitation':
             if (!label.knownLimitation) issue('known_limitation => limitation described', 'non-empty', '(empty)');
             break;

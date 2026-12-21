@@ -4,9 +4,16 @@
  * The benchmark asks one diagnostic question about a captured cart checkpoint (the screen right
  * before "Proceed to checkout"): is what the user sees consistent with the expected app state?
  * It never decides checkout success; the deterministic Appium/app assertions do.
+ *
+ * Both modes are deterministic rule sets written for this benchmark:
+ *   tree_only        - rules over the page source and the checkpoint log (expected values plus
+ *                      the step error the test reported, if any)
+ *   tree_screenshot  - the same rules plus pixel rules over the screenshot
+ * Neither mode is the repository's existing FailureAnalysisAgent, which already sends the
+ * screenshot and the error/stack to an LLM; that path is not evaluated here.
  */
 
-export type AnalyzerMode = 'xml_only' | 'xml_screenshot';
+export type AnalyzerMode = 'tree_only' | 'tree_screenshot';
 
 export type Verdict = 'pass' | 'fail' | 'abstain';
 
@@ -22,7 +29,9 @@ export type DefectClass =
     | 'tree_total_mismatch'
     | 'checkout_button_missing'
     | 'checkout_button_disabled'
-    | 'checkout_tap_intercepted';
+    | 'checkout_tap_intercepted'
+    /** The test reported a failed step, and neither the tree nor the pixels show why. */
+    | 'unexplained_step_failure';
 
 export type AbstainReason =
     | 'xml_unavailable'
@@ -45,6 +54,7 @@ export type RuleId =
     | 'X4_checkout_presence'
     | 'X5_tree_quantity'
     | 'X6_tree_total'
+    | 'E1_step_error'
     | 'F1_screenshot_fallback'
     | 'V1_checkout_occlusion'
     | 'V2_untracked_error_banner'
@@ -67,7 +77,18 @@ export type ParsedPageSource = {
     nodes: XmlNode[];
 };
 
-/** Input log for the checkpoint: what the test expected at this point (from its own test data). */
+/** The error a WDIO/Appium step reported (synthetic, in the shape WebdriverIO produces). */
+export type StepError = {
+    name: string;
+    message: string;
+    stack: string;
+};
+
+/**
+ * Input log for the checkpoint: what the test expected at this point (from its own test data)
+ * and the error of the step that failed, if one did. This is what a test run itself reports,
+ * not the label.
+ */
 export type CheckpointLog = {
     checkpoint: string;
     expected: {
@@ -76,13 +97,14 @@ export type CheckpointLog = {
         total: string;
     };
     steps: string[];
+    stepError: StepError | null;
 };
 
-export type ScreenshotStatus = 'present' | 'missing' | 'corrupt';
-
-/** Exactly what an analyzer is allowed to see. Labels are never part of this object. */
+/**
+ * Exactly what an analyzer is allowed to see: no case id, no label, no scene spec. The case id
+ * stays on the runner side, so an analyzer cannot look a case up.
+ */
 export type CheckpointInput = {
-    caseId: string;
     pageSourceXml: string | null;
     screenshotPng: Buffer | null;
     log: CheckpointLog;
@@ -108,11 +130,17 @@ export type FallbackMarker = {
     marker: 'SCREENSHOT_UNAVAILABLE';
     reason: 'missing' | 'corrupt' | 'dimension_mismatch';
     detail: string;
-    usedMode: 'xml_only';
+    usedMode: 'tree_only';
+};
+
+/** What the repository's existing rule-based fallback classifier says about the step error. */
+export type StepErrorEvidence = {
+    name: string;
+    message: string;
+    existingClassifier: { category: string; ownership: string; flaky: boolean; confidence: number };
 };
 
 export type AnalyzerResult = {
-    caseId: string;
     mode: AnalyzerMode;
     verdict: Verdict;
     defect?: DefectClass;
@@ -124,12 +152,20 @@ export type AnalyzerResult = {
         xmlNodes: XmlEvidence[];
         visualSignals: VisualSignal[];
         logChecks: string[];
+        stepError: StepErrorEvidence | null;
     };
     summary: string;
 };
 
+/** An analyzer result attached to its case on the runner side (the analyzer never sees the id). */
+export type CaseResult = AnalyzerResult & { caseId: string };
+
+/** Deliberate analyzer regressions used only by seeded runs. */
+export type SeededRegression = 'V1_ignore_button_label';
+
 export type AnalyzerOptions = {
     disabledRules?: ReadonlySet<RuleId>;
+    regressions?: ReadonlySet<SeededRegression>;
 };
 
 /** Hand-authored label. Read only by the scorer, never by an analyzer. */
@@ -150,6 +186,8 @@ export type CaseLabel = {
     expected: {
         verdict: Verdict;
         defect?: DefectClass;
+        /** Required when the expected verdict is abstain; scored like a defect class. */
+        abstainReason?: AbstainReason;
     };
     /** Synthetic stand-in for the deterministic Appium checkout assertion. Not a device run. */
     deterministic: {

@@ -6,24 +6,29 @@
 import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
-import { BenchmarkRun } from './benchmark';
+import { BenchmarkRun, compareSeedExpectation, MODES } from './benchmark';
 import { FILES } from './fixtures';
 import { decodePng } from './png';
-import { CaseScore } from './scoring';
+import { CaseScore, expectedKey, ModeMetrics } from './scoring';
 import { toFailureAnalysisResult } from './triage';
-import { AnalyzerMode, AnalyzerResult } from './types';
+import { AnalyzerMode, CaseResult } from './types';
 
 const pct = (value: number): string => `${(value * 100).toFixed(1)}%`;
 
 const verdictText = (verdict: string, detail?: string): string => (detail ? `${verdict}(${detail})` : verdict);
 
-const resultOf = (run: BenchmarkRun, caseId: string, mode: AnalyzerMode): AnalyzerResult =>
-    run.results.find((r) => r.caseId === caseId && r.mode === mode) as AnalyzerResult;
+const resultOf = (run: BenchmarkRun, caseId: string, mode: AnalyzerMode): CaseResult =>
+    run.results.find((r) => r.caseId === caseId && r.mode === mode) as CaseResult;
 
 const scoreOf = (run: BenchmarkRun, caseId: string, mode: AnalyzerMode): CaseScore =>
     run.scores.find((s) => s.caseId === caseId && s.mode === mode) as CaseScore;
 
 const shortVerdict = (s: CaseScore): string => verdictText(s.actualVerdict, s.actualDefect ?? s.abstainReason);
+
+const accuracyWithCeiling = (m: ModeMetrics): string => `${m.correct}/${m.n} (${pct(m.accuracy)}; ceiling ${m.ceiling.correct}/${m.ceiling.n})`;
+
+export const DEMO_NOTE =
+    'Demo results on a hand-designed synthetic case set, not estimates for real screens; no confidence intervals. "ceiling" = the most any analyzer reading only that mode\'s input could get right, because cases with byte-identical input must get the same answer.';
 
 // ---------------------------------------------------------------------------------------------
 // Console
@@ -33,7 +38,10 @@ export const formatConsoleSummary = (run: BenchmarkRun): string => {
     const lines: string[] = [];
     const { dataset, metrics, gate } = run;
     lines.push(`[benchmark] dataset ${dataset.id} v${dataset.version}, labels v${dataset.labelVersion}: ${dataset.cases} cases (synthetic fixtures, ${run.provenance.run} run, no device)`);
+    lines.push(`[benchmark] modes: tree_only = rules over page source + checkpoint log (incl. step error); tree_screenshot = the same + pixel rules`);
     lines.push(`[benchmark] screenshot modality: ${run.provenance.screenshotModality}`);
+    lines.push(`[benchmark] existing analyzer: ${run.provenance.existingAnalyzer}`);
+    lines.push(`[benchmark] integration: ${run.provenance.integration}`);
     lines.push(`[benchmark] vision-LLM adapter: ${run.provenance.visionLlm}`);
     if (run.seed) {
         lines.push(`[benchmark] SEEDED RUN "${run.seed.seed}": ${run.seed.description}`);
@@ -41,36 +49,38 @@ export const formatConsoleSummary = (run: BenchmarkRun): string => {
     lines.push(`[benchmark] fixture determinism: ${run.determinism.mismatches.length === 0 ? `${run.determinism.checked}/${run.determinism.checked} cases regenerate identically` : `${run.determinism.mismatches.length} mismatches`}`);
     lines.push(`[benchmark] label integrity: ${run.labelIssues.length === 0 ? `${dataset.cases}/${dataset.cases} labels consistent with app state and fixtures` : `${run.labelIssues.length} issue(s)`}`);
     lines.push('');
-    lines.push(`${'case'.padEnd(37)}${'class'.padEnd(21)}${'expected'.padEnd(34)}${'xml_only'.padEnd(36)}xml_screenshot`);
+    lines.push(`${'case'.padEnd(36)}${'class'.padEnd(21)}${'expected'.padEnd(46)}${'tree_only'.padEnd(40)}tree_screenshot`);
     for (const c of run.cases) {
-        const xo = scoreOf(run, c.caseId, 'xml_only');
-        const xs = scoreOf(run, c.caseId, 'xml_screenshot');
-        const mark = (s: CaseScore): string => `${s.correct ? 'ok ' : 'XX '}${shortVerdict(s)}`;
-        const fallback = xs.fallback ? ` [${xs.fallback}]` : '';
-        lines.push(
-            `${c.caseId.padEnd(37)}${c.label.class.padEnd(21)}${verdictText(c.label.expected.verdict, c.label.expected.defect).padEnd(34)}${mark(xo).padEnd(36)}${mark(xs)}${fallback}`
-        );
+        const to = scoreOf(run, c.caseId, 'tree_only');
+        const ts = scoreOf(run, c.caseId, 'tree_screenshot');
+        const mark = (s: CaseScore): string => `${!s.applicable ? 'n/a' : s.correct ? 'ok ' : 'XX '} ${shortVerdict(s)}`;
+        const fallback = ts.fallback ? ` [${ts.fallback}]` : '';
+        lines.push(`${c.caseId.padEnd(36)}${c.label.class.padEnd(21)}${expectedKey(c.label).padEnd(46)}${mark(to).padEnd(40)}${mark(ts)}${fallback}`);
     }
     lines.push('');
-    lines.push('mode            n   correct  accuracy  95% CI (Wilson)    abstained  selective acc.  false passes');
-    for (const mode of ['xml_only', 'xml_screenshot'] as AnalyzerMode[]) {
+    lines.push('mode             n   n/a  correct  accuracy  ceiling  verdict acc.  abstained   selective acc.  false passes');
+    for (const mode of MODES) {
         const m = metrics[mode];
-        const ci = `[${pct(m.accuracyWilson95[0])}, ${pct(m.accuracyWilson95[1])}]`;
         lines.push(
-            `${mode.padEnd(16)}${String(m.n).padEnd(4)}${String(m.correct).padEnd(9)}${pct(m.accuracy).padEnd(10)}${ci.padEnd(19)}${`${m.abstained} (${pct(m.abstentionRate)})`.padEnd(11)}${(m.selectiveAccuracy === null ? 'n/a' : pct(m.selectiveAccuracy)).padEnd(16)}${m.falsePasses}${m.falsePassCases.length ? ` [${m.falsePassCases.join(', ')}]` : ''}`
+            `${mode.padEnd(17)}${String(m.n).padEnd(4)}${String(m.notApplicable.length).padEnd(5)}${String(m.correct).padEnd(9)}${pct(m.accuracy).padEnd(10)}${`${m.ceiling.correct}/${m.ceiling.n}`.padEnd(9)}${`${m.verdictCorrect} (${pct(m.verdictAccuracy)})`.padEnd(14)}${`${m.abstained} (${pct(m.abstentionRate)})`.padEnd(12)}${(m.selectiveAccuracy === null ? 'n/a' : pct(m.selectiveAccuracy)).padEnd(16)}${m.falsePasses}${m.falsePassCases.length ? ` [${m.falsePassCases.join(', ')}]` : ''}`
         );
     }
-    lines.push(
-        `excluding abstain-labelled cases: xml_only ${metrics.xml_only.excludingAbstainExpected.correct}/${metrics.xml_only.excludingAbstainExpected.n}, xml_screenshot ${metrics.xml_screenshot.excludingAbstainExpected.correct}/${metrics.xml_screenshot.excludingAbstainExpected.n}`
-    );
+    lines.push(`[benchmark] ${DEMO_NOTE}`);
+    for (const mode of MODES) {
+        const m = metrics[mode];
+        if (m.notApplicable.length > 0) lines.push(`[benchmark] ${mode} n/a (expected answer is about an input this mode does not read): ${m.notApplicable.join(', ')}`);
+        for (const group of m.ceiling.sharedInputGroups) {
+            lines.push(`[benchmark] ${mode} identical input: ${group.cases.join(', ')} -> at most ${group.bestPossible}/${group.cases.length} right`);
+        }
+    }
     lines.push('');
     for (const c of run.cases.filter((x) => x.label.knownOutcomeMismatch)) {
         lines.push(
-            `[benchmark] known outcome mismatch ${c.caseId}: deterministic checkout=${c.label.deterministic.checkoutAssertion}, xml_only=${shortVerdict(scoreOf(run, c.caseId, 'xml_only'))}, xml_screenshot=${shortVerdict(scoreOf(run, c.caseId, 'xml_screenshot'))}. The deterministic result decides checkout success; the finding goes to triage.`
+            `[benchmark] known outcome mismatch ${c.caseId}: deterministic checkout=${c.label.deterministic.checkoutAssertion}, tree_only=${shortVerdict(scoreOf(run, c.caseId, 'tree_only'))}, tree_screenshot=${shortVerdict(scoreOf(run, c.caseId, 'tree_screenshot'))}. The deterministic result decides checkout success; the finding goes to triage.`
         );
     }
-    lines.push(`[benchmark] diagnostic vs deterministic disagreements (xml_screenshot): ${run.outcomeDisagreements.map((d) => `${d.caseId}(det=${d.deterministic}, diag=${d.xmlScreenshot})`).join(', ') || 'none'}`);
-    const fallbacks = run.scores.filter((s) => s.mode === 'xml_screenshot' && s.fallback).map((s) => `${s.caseId} ${s.fallback}`);
+    lines.push(`[benchmark] diagnostic vs deterministic disagreements (tree_screenshot): ${run.outcomeDisagreements.map((d) => `${d.caseId}(det=${d.deterministic}, diag=${d.treeScreenshot})`).join(', ') || 'none'}`);
+    const fallbacks = run.scores.filter((s) => s.mode === 'tree_screenshot' && s.fallback).map((s) => `${s.caseId} ${s.fallback}`);
     lines.push(`[benchmark] fallback markers: ${fallbacks.join('; ') || 'none'}`);
     lines.push('');
     for (const check of gate.checks) {
@@ -90,12 +100,17 @@ export const formatConsoleSummary = (run: BenchmarkRun): string => {
 // ---------------------------------------------------------------------------------------------
 
 export const buildScorecard = (run: BenchmarkRun) => ({
-    schema: 'multimodal-checkpoint-benchmark/v1',
+    schema: 'multimodal-checkpoint-benchmark/v2',
     dataset: run.dataset,
-    seed: run.seed ? { seed: run.seed.seed, description: run.seed.description, disabledRules: run.seed.disabledRules, labelOverrides: run.seed.labelOverrides } : null,
+    seed: run.seed
+        ? { seed: run.seed.seed, description: run.seed.description, disabledRules: run.seed.disabledRules, regressions: run.seed.regressions ?? [], labelOverrides: run.seed.labelOverrides, expectedGateFailure: run.seed.expectedGateFailure }
+        : null,
     provenance: run.provenance,
     decisionRule: 'Diagnostic only. The deterministic Appium/app result decides checkout success.',
+    note: DEMO_NOTE,
+    analyzerModules: run.analyzerModules,
     gate: run.gate,
+    seedComparison: run.seed ? compareSeedExpectation(run.seed, run.gate) : null,
     metrics: run.metrics,
     outcomeDisagreements: run.outcomeDisagreements,
     skippedLanes: run.skippedLanes,
@@ -117,18 +132,21 @@ export const buildScorecard = (run: BenchmarkRun) => ({
             log: `cases/${c.caseId}/${FILES.log}`
         },
         modes: Object.fromEntries(
-            (['xml_only', 'xml_screenshot'] as AnalyzerMode[]).map((mode) => {
+            MODES.map((mode) => {
                 const result = resultOf(run, c.caseId, mode);
                 const score = scoreOf(run, c.caseId, mode);
                 return [
                     mode,
                     {
+                        applicable: score.applicable,
+                        notApplicableReason: score.notApplicableReason ?? null,
                         verdict: result.verdict,
                         defect: result.defect ?? null,
                         abstainReason: result.abstainReason ?? null,
                         confidence: result.confidence,
                         fallback: result.fallback,
-                        correct: score.correct,
+                        correct: score.applicable ? score.correct : null,
+                        verdictCorrect: score.applicable ? score.verdictCorrect : null,
                         falsePass: score.falsePass,
                         rulesFired: result.rulesFired,
                         summary: result.summary,
@@ -159,17 +177,18 @@ const thumbnail = (png: Buffer | null): string => {
 
 export const renderHtml = (run: BenchmarkRun): string => {
     const status = (ok: boolean): string => `<span class="${ok ? 'ok' : 'bad'}">${ok ? 'PASS' : 'FAIL'}</span>`;
-    const metricsRows = (['xml_only', 'xml_screenshot'] as AnalyzerMode[])
-        .map((mode) => {
-            const m = run.metrics[mode];
-            return `<tr><td>${mode}</td><td>${m.n}</td><td>${m.correct}</td><td>${pct(m.accuracy)}</td><td>[${pct(m.accuracyWilson95[0])}, ${pct(m.accuracyWilson95[1])}]</td><td>${m.abstained} (${pct(m.abstentionRate)})</td><td>${m.selectiveAccuracy === null ? 'n/a' : pct(m.selectiveAccuracy)}</td><td>${m.falsePasses}${m.falsePassCases.length ? ` (${m.falsePassCases.join(', ')})` : ''}</td><td>${m.excludingAbstainExpected.correct}/${m.excludingAbstainExpected.n}</td></tr>`;
-        })
-        .join('');
+    const metricsRows = MODES.map((mode) => {
+        const m = run.metrics[mode];
+        return `<tr><td>${mode}</td><td>${m.n}</td><td>${m.notApplicable.length ? escapeHtml(m.notApplicable.join(', ')) : '0'}</td><td>${escapeHtml(accuracyWithCeiling(m))}</td><td>${m.verdictCorrect}/${m.n} (${pct(m.verdictAccuracy)})</td><td>${m.abstained} (${pct(m.abstentionRate)})</td><td>${m.selectiveAccuracy === null ? 'n/a' : pct(m.selectiveAccuracy)}</td><td>${m.falsePasses}${m.falsePassCases.length ? ` (${m.falsePassCases.join(', ')})` : ''}</td></tr>`;
+    }).join('');
+    const groupRows = MODES.flatMap((mode) =>
+        run.metrics[mode].ceiling.sharedInputGroups.map((g) => `<tr><td>${mode}</td><td>${escapeHtml(g.cases.join(', '))}</td><td>${escapeHtml(g.expected.join(', '))}</td><td>${g.bestPossible}/${g.cases.length}</td></tr>`)
+    ).join('');
     const classes = [...new Set(run.cases.map((c) => c.label.class))];
     const classRows = classes
-        .map((cls) => `<tr><td>${cls}</td>${(['xml_only', 'xml_screenshot'] as AnalyzerMode[]).map((mode) => {
+        .map((cls) => `<tr><td>${cls}</td>${MODES.map((mode) => {
             const entry = run.metrics[mode].byClass[cls];
-            return `<td>${entry.correct}/${entry.n}</td>`;
+            return `<td>${entry ? `${entry.correct}/${entry.n}` : 'n/a'}</td>`;
         }).join('')}</tr>`)
         .join('');
     const gateRows = run.gate.checks
@@ -182,15 +201,16 @@ export const renderHtml = (run: BenchmarkRun): string => {
                 const r = resultOf(run, c.caseId, mode);
                 const signals = r.evidence.visualSignals.map((v) => `${v.rule}: ${v.signal}=${escapeHtml(String(v.value))} (${v.outcome})`).join('<br>');
                 const fallback = r.fallback ? `<div class="warn">${r.fallback.marker} (${r.fallback.reason}): ${escapeHtml(r.fallback.detail)}</div>` : '';
+                if (!s.applicable) return `<td class="muted"><b>n/a</b> ${escapeHtml(shortVerdict(s))}<div>${escapeHtml(s.notApplicableReason ?? '')}</div></td>`;
                 return `<td class="${s.correct ? 'okcell' : 'badcell'}"><b>${escapeHtml(shortVerdict(s))}</b> <span class="muted">conf ${r.confidence}</span>${fallback}<details><summary>evidence</summary><div>${escapeHtml(r.summary)}</div><div class="muted">${r.evidence.logChecks.map(escapeHtml).join('<br>')}</div><div>${signals}</div></details></td>`;
             };
             const xml = c.input.pageSourceXml ? `<details><summary>page source</summary><pre>${escapeHtml(c.input.pageSourceXml)}</pre></details>` : '<span class="muted">no page source</span>';
             const flags = [c.label.knownOutcomeMismatch ? '<div class="warn">known outcome mismatch</div>' : '', c.label.knownLimitation ? '<div class="warn">known limitation</div>' : ''].join('');
-            return `<tr><td>${thumbnail(c.input.screenshotPng)}</td><td><code>${c.caseId}</code><br>${escapeHtml(c.manifest.title)}<br><span class="muted">${c.label.class}</span>${flags}<div class="muted">user sees: ${escapeHtml(c.label.appState.whatTheUserSees)}</div>${xml}</td><td>${escapeHtml(verdictText(c.label.expected.verdict, c.label.expected.defect))}</td><td>${c.label.deterministic.checkoutAssertion}</td>${cell('xml_only')}${cell('xml_screenshot')}</tr>`;
+            return `<tr><td>${thumbnail(c.input.screenshotPng)}</td><td><code>${c.caseId}</code><br>${escapeHtml(c.manifest.title)}<br><span class="muted">${c.label.class}</span>${flags}<div class="muted">user sees: ${escapeHtml(c.label.appState.whatTheUserSees)}</div>${xml}</td><td>${escapeHtml(expectedKey(c.label))}</td><td>${c.label.deterministic.checkoutAssertion}${c.input.log.stepError ? `<div class="muted">step error: ${escapeHtml(c.input.log.stepError.message.split('\n')[0])}</div>` : ''}</td>${cell('tree_only')}${cell('tree_screenshot')}</tr>`;
         })
         .join('');
     const disagreements = run.outcomeDisagreements
-        .map((d) => `<tr><td><code>${d.caseId}</code></td><td>${d.deterministic}</td><td>${escapeHtml(d.xmlOnly)}</td><td>${escapeHtml(d.xmlScreenshot)}</td><td>${escapeHtml(d.note)}</td></tr>`)
+        .map((d) => `<tr><td><code>${d.caseId}</code></td><td>${d.deterministic}</td><td>${escapeHtml(d.treeOnly)}</td><td>${escapeHtml(d.treeScreenshot)}</td><td>${escapeHtml(d.note)}</td></tr>`)
         .join('');
 
     return `<!DOCTYPE html>
@@ -203,18 +223,20 @@ th{background:#f6f8fa}.ok{color:#1a7f37;font-weight:600}.bad{color:#cf222e;font-
 .banner{border-left:4px solid #0969da;background:#ddf4ff;padding:8px 12px;margin:12px 0}
 </style></head><body>
 <h1>Multimodal checkpoint benchmark</h1>
-<div class="banner"><b>Diagnostic only.</b> The deterministic Appium/app result decides checkout success. This report compares two analyzer modes on the same synthetic, hand-labelled cases.</div>
+<div class="banner"><b>Diagnostic only.</b> The deterministic Appium/app result decides checkout success. This report compares two deterministic rule sets (tree_only, tree_screenshot) on the same synthetic, hand-labelled cases. It is offline and not wired into the WDIO hooks or postRunAIAnalyzer. ${escapeHtml(DEMO_NOTE)}</div>
 <p>Dataset <code>${run.dataset.id}</code> v${run.dataset.version}, labels v${run.dataset.labelVersion}, n=${run.dataset.cases}. ${run.seed ? `<b class="bad">Seeded run "${escapeHtml(run.seed.seed)}": ${escapeHtml(run.seed.description)}</b>` : 'Clean run.'}</p>
 <ul>${Object.entries(run.provenance).map(([key, value]) => `<li><b>${key}</b>: ${escapeHtml(value)}</li>`).join('')}</ul>
 <h2>Gate: ${status(run.gate.passed)} <span class="muted">(gate v${run.gate.version})</span></h2>
 <table><tr><th></th><th>check</th><th>expected</th><th>actual</th></tr>${gateRows}</table>
 <h2>Accuracy and abstention by mode</h2>
-<table><tr><th>mode</th><th>n</th><th>correct</th><th>accuracy</th><th>95% CI (Wilson)</th><th>abstained</th><th>selective accuracy</th><th>false passes</th><th>excl. abstain-labelled</th></tr>${metricsRows}</table>
-<table><tr><th>case class</th><th>xml_only</th><th>xml_screenshot</th></tr>${classRows}</table>
+<table><tr><th>mode</th><th>n</th><th>n/a</th><th>correct (accuracy; information ceiling)</th><th>verdict correct</th><th>abstained</th><th>selective accuracy</th><th>false passes</th></tr>${metricsRows}</table>
+<h3>Cases with byte-identical input in a mode</h3>
+<table><tr><th>mode</th><th>cases</th><th>expected answers</th><th>at most right</th></tr>${groupRows || '<tr><td colspan="4">none</td></tr>'}</table>
+<table><tr><th>case class</th><th>tree_only</th><th>tree_screenshot</th></tr>${classRows}</table>
 <h2>Diagnostic vs deterministic outcome</h2>
-<table><tr><th>case</th><th>deterministic checkout</th><th>xml_only</th><th>xml_screenshot</th><th>note</th></tr>${disagreements || '<tr><td colspan="5">none</td></tr>'}</table>
+<table><tr><th>case</th><th>deterministic checkout</th><th>tree_only</th><th>tree_screenshot</th><th>note</th></tr>${disagreements || '<tr><td colspan="5">none</td></tr>'}</table>
 <h2>Cases</h2>
-<table><tr><th>screenshot</th><th>case</th><th>expected</th><th>deterministic</th><th>xml_only</th><th>xml_screenshot</th></tr>${caseRows}</table>
+<table><tr><th>screenshot</th><th>case</th><th>expected</th><th>deterministic</th><th>tree_only</th><th>tree_screenshot</th></tr>${caseRows}</table>
 <h2>Limitations</h2><ul>${run.limitations.map((l) => `<li>${escapeHtml(l)}</li>`).join('')}</ul>
 <h2>Skipped lanes</h2><ul>${run.skippedLanes.map((l) => `<li><b>${escapeHtml(l.lane)}</b>: ${escapeHtml(l.status)}</li>`).join('')}</ul>
 </body></html>
@@ -258,22 +280,24 @@ export const writeAllureResults = (run: BenchmarkRun, allureDir: string, started
         attach('checkpoint log', 'json', 'application/json', JSON.stringify(c.input.log, null, 2));
         attach('label (scorer only)', 'json', 'application/json', JSON.stringify(c.label, null, 2));
 
-        for (const mode of ['xml_only', 'xml_screenshot'] as AnalyzerMode[]) {
+        for (const mode of MODES) {
             const result = resultOf(run, c.caseId, mode);
             const score = scoreOf(run, c.caseId, mode);
             const uuid = stableUuid(`${seedTag}:${c.caseId}:${mode}`);
             const evidenceSource = `${uuid}-attachment.json`;
             fs.writeFileSync(path.join(allureDir, evidenceSource), JSON.stringify({ result, triage: toFailureAnalysisResult(result) }, null, 2));
-            const expected = verdictText(c.label.expected.verdict, c.label.expected.defect);
+            const expected = expectedKey(c.label);
             const actual = shortVerdict(score);
+            const status = !score.applicable ? 'skipped' : score.correct ? 'passed' : 'failed';
+            const verdictWord = !score.applicable ? `not applicable (${score.notApplicableReason})` : score.correct ? 'correct' : 'incorrect';
             const body = {
                 uuid,
                 historyId: crypto.createHash('md5').update(`${c.caseId}:${mode}`).digest('hex'),
                 name: `${c.caseId} [${mode}]`,
                 fullName: `multimodal-benchmark.${mode}.${c.caseId}`,
-                status: score.correct ? 'passed' : 'failed',
+                status,
                 statusDetails: {
-                    message: `${score.correct ? 'correct' : 'incorrect'}: expected ${expected}, actual ${actual}${result.fallback ? `; ${result.fallback.marker}(${result.fallback.reason})` : ''}`,
+                    message: `${verdictWord}: expected ${expected}, actual ${actual}${result.fallback ? `; ${result.fallback.marker}(${result.fallback.reason})` : ''}`,
                     trace: result.summary,
                     known: Boolean(c.label.knownLimitation)
                 },

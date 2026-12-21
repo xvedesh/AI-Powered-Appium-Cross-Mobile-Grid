@@ -6,12 +6,16 @@
  * Everything is synthetic: a made-up package (com.synthetic.cart), made-up products and prices.
  */
 import { Canvas, drawText, glyphAdvance, GLYPH_COLUMNS, Rgb } from './canvas';
-import { BANNER_TEXT_ORIGIN, PALETTE, REGIONS, SCREEN, TEXT_SCALE, textOrigin } from './layout';
+import { BANNER_TEXT_ORIGIN, centredTextOrigin, PALETTE, REGIONS, RESOURCE_IDS, SCREEN, TEXT_SCALE, textOrigin } from './layout';
 import { buildCartTree, buildPageSourceXml, CartTreeModel } from './pageSource';
-import { Bounds, CheckpointLog } from './types';
+import { Bounds, CheckpointLog, StepError } from './types';
 
 export const DATASET_ID = 'synthetic-cart-checkpoint';
-export const DATASET_VERSION = '1.0.0';
+/**
+ * 2.0.0: checkpoint logs carry the step error the test reported; boundary cases B01-B04 added;
+ * labels carry the expected abstain reason (label schema v2).
+ */
+export const DATASET_VERSION = '2.0.0';
 
 export type OverlayKind = 'promo_dialog' | 'soft_keyboard' | 'chat_bubble' | 'invisible_interceptor';
 
@@ -42,7 +46,34 @@ export type SceneSpec = {
     screen: ScreenSpec;
     /** What the test expected at the checkpoint (from its own test data); goes into log.json. */
     expected: CheckpointLog['expected'];
+    /**
+     * The error of the deterministic step that failed, in the shape WebdriverIO reports it; goes
+     * into log.json. Absent when every deterministic check passed. Synthetic, not a device run.
+     */
+    stepError?: StepError;
 };
+
+const SPEC_FRAME = 'at async Context.<anonymous> (test/specs/synthetic.cart.checkpoint.spec.ts';
+
+const stepError = (message: string, line: number): StepError => ({
+    name: 'Error',
+    message,
+    stack: `Error: ${message}\n    ${SPEC_FRAME}:${line}:9)`
+});
+
+const sel = (resourceId: string): string => `id=${resourceId}`;
+
+/**
+ * On Android native, UiAutomator2 taps an element at the centre of its bounds. A window drawn
+ * over that point (dialog, keyboard, transparent layer) receives the tap and no "click
+ * intercepted" error is raised (that W3C error belongs to browser contexts). The failure the test
+ * sees is the next wait timing out. Based on how UiAutomator2 taps; not device-verified here.
+ */
+const CHECKOUT_TAP_HAD_NO_EFFECT = stepError(`element ("${sel(RESOURCE_IDS.checkoutInfoRoot)}") still not displayed after 10000ms`, 52);
+const ERROR_ELEMENT_DISPLAYED = stepError(`Expect $(\`${sel(RESOURCE_IDS.errorBanner)}\`) not to be displayed\n\nExpected: "not displayed"\nReceived: "displayed"`, 44);
+const QUANTITY_TEXT_WRONG = stepError(`Expect $(\`${sel(RESOURCE_IDS.quantity)}\`) to have text\n\nExpected: "2"\nReceived: "1"`, 40);
+const TOTAL_TEXT_WRONG = stepError(`Expect $(\`${sel(RESOURCE_IDS.total)}\`) to have text\n\nExpected: "$59.98"\nReceived: "$29.99"`, 41);
+const CHECKOUT_NOT_FOUND = stepError(`Can't call click on element with selector "${sel(RESOURCE_IDS.checkout)}" because element wasn't found`, 50);
 
 const BACKPACK = { productName: 'SYNTHETIC BACKPACK', unitPrice: '$29.99' };
 
@@ -90,7 +121,8 @@ export const SCENES: readonly SceneSpec[] = [
         app: cart(),
         pageSource: 'captured',
         screen: rendered({ overlay: { kind: 'promo_dialog', bounds: { x1: 8, y1: 470, x2: 352, y2: 620 }, label: 'RATE US' } }),
-        expected: EXPECT_QTY2
+        expected: EXPECT_QTY2,
+        stepError: CHECKOUT_TAP_HAD_NO_EFFECT
     },
     {
         caseId: 'V02_error_banner_not_in_tree',
@@ -130,7 +162,8 @@ export const SCENES: readonly SceneSpec[] = [
         app: cart(),
         pageSource: 'captured',
         screen: rendered({ overlay: { kind: 'soft_keyboard', bounds: { x1: 0, y1: 400, x2: 360, y2: 640 } } }),
-        expected: EXPECT_QTY2
+        expected: EXPECT_QTY2,
+        stepError: CHECKOUT_TAP_HAD_NO_EFFECT
     },
     {
         caseId: 'V07_total_render_mismatch',
@@ -148,7 +181,8 @@ export const SCENES: readonly SceneSpec[] = [
         app: cart({ errorBanner: 'UNABLE TO UPDATE CART' }),
         pageSource: 'captured',
         screen: rendered(),
-        expected: EXPECT_QTY2
+        expected: EXPECT_QTY2,
+        stepError: ERROR_ELEMENT_DISPLAYED
     },
     {
         caseId: 'T02_tree_quantity_mismatch',
@@ -156,7 +190,8 @@ export const SCENES: readonly SceneSpec[] = [
         app: cart(QTY1),
         pageSource: 'captured',
         screen: rendered(),
-        expected: EXPECT_QTY2
+        expected: EXPECT_QTY2,
+        stepError: QUANTITY_TEXT_WRONG
     },
     {
         caseId: 'T03_checkout_button_missing',
@@ -164,7 +199,8 @@ export const SCENES: readonly SceneSpec[] = [
         app: cart({ checkout: 'missing' }),
         pageSource: 'captured',
         screen: rendered(),
-        expected: EXPECT_QTY2
+        expected: EXPECT_QTY2,
+        stepError: CHECKOUT_NOT_FOUND
     },
     {
         caseId: 'T04_tree_total_mismatch',
@@ -172,7 +208,8 @@ export const SCENES: readonly SceneSpec[] = [
         app: cart({ total: '$29.99' }),
         pageSource: 'captured',
         screen: rendered(),
-        expected: EXPECT_QTY2
+        expected: EXPECT_QTY2,
+        stepError: TOTAL_TEXT_WRONG
     },
     {
         caseId: 'T05_tree_error_screenshot_missing',
@@ -180,7 +217,8 @@ export const SCENES: readonly SceneSpec[] = [
         app: cart({ errorBanner: 'UNABLE TO UPDATE CART' }),
         pageSource: 'captured',
         screen: { kind: 'missing' },
-        expected: EXPECT_QTY2
+        expected: EXPECT_QTY2,
+        stepError: ERROR_ELEMENT_DISPLAYED
     },
 
     // The right answer is to abstain
@@ -219,6 +257,45 @@ export const SCENES: readonly SceneSpec[] = [
         app: cart(),
         pageSource: 'captured',
         screen: rendered({ overlay: { kind: 'invisible_interceptor', bounds: { x1: 0, y1: 400, x2: 360, y2: 640 } } }),
+        expected: EXPECT_QTY2,
+        stepError: CHECKOUT_TAP_HAD_NO_EFFECT
+    },
+
+    // Boundary probes for the checkout-button guideline ("hidden" = at least half the area or the
+    // centre point covered). Added after review; rule V1 was then aligned with the guideline, so
+    // these four are not held-out evidence.
+    {
+        caseId: 'B01_centre_bubble',
+        title: 'Small 40x40 bubble over the centre of the checkout button (about 9% of its area)',
+        app: cart(),
+        pageSource: 'captured',
+        screen: rendered({ overlay: { kind: 'chat_bubble', bounds: { x1: 160, y1: 548, x2: 200, y2: 588 } } }),
+        expected: EXPECT_QTY2,
+        stepError: CHECKOUT_TAP_HAD_NO_EFFECT
+    },
+    {
+        caseId: 'B02_left_half_dialog',
+        title: 'Dialog over the left 51% of the checkout button, centre included',
+        app: cart(),
+        pageSource: 'captured',
+        screen: rendered({ overlay: { kind: 'promo_dialog', bounds: { x1: 0, y1: 500, x2: 184, y2: 620 }, label: 'SALE' } }),
+        expected: EXPECT_QTY2,
+        stepError: CHECKOUT_TAP_HAD_NO_EFFECT
+    },
+    {
+        caseId: 'B03_half_cover_centre_visible',
+        title: 'Dialog over exactly half of the checkout button; the centre stays visible, so the tap still works',
+        app: cart(),
+        pageSource: 'captured',
+        screen: rendered({ overlay: { kind: 'promo_dialog', bounds: { x1: 0, y1: 500, x2: 180, y2: 620 }, label: 'SALE' } }),
+        expected: EXPECT_QTY2
+    },
+    {
+        caseId: 'B04_just_under_half_cover',
+        title: 'Dialog over 49% of the checkout button (right side); the centre stays visible',
+        app: cart(),
+        pageSource: 'captured',
+        screen: rendered({ overlay: { kind: 'promo_dialog', bounds: { x1: 184, y1: 500, x2: 360, y2: 620 }, label: 'SALE' } }),
         expected: EXPECT_QTY2
     }
 ];
@@ -235,12 +312,9 @@ const write = (canvas: Canvas, bounds: Bounds, value: string, color: Rgb, clipRi
     drawText(canvas, origin.x, origin.y, value, color, { scale: TEXT_SCALE, clipRightX });
 };
 
-const textWidth = (value: string): number => value.length * glyphAdvance(TEXT_SCALE) - TEXT_SCALE;
-
 const writeCentered = (canvas: Canvas, bounds: Bounds, value: string, color: Rgb): void => {
-    const x = bounds.x1 + Math.floor((bounds.x2 - bounds.x1 - textWidth(value)) / 2);
-    const y = bounds.y1 + Math.floor((bounds.y2 - bounds.y1 - 7 * TEXT_SCALE) / 2);
-    drawText(canvas, x, y, value, color, { scale: TEXT_SCALE });
+    const origin = centredTextOrigin(bounds, value);
+    drawText(canvas, origin.x, origin.y, value, color, { scale: TEXT_SCALE });
 };
 
 const fill = (canvas: Canvas, b: Bounds, color: Rgb): void => canvas.fillRect(b.x1, b.y1, b.x2 - b.x1, b.y2 - b.y1, color);
@@ -335,14 +409,19 @@ export const buildSceneLog = (scene: SceneSpec): CheckpointLog => ({
         `add "${scene.expected.productName}" to cart`,
         `set quantity to ${scene.expected.quantity}`,
         'open cart',
-        'capture checkpoint: page source + screenshot'
-    ]
+        'assert quantity and total text, assert no error element is displayed',
+        'tap checkout and wait for the checkout-info screen',
+        'capture page source + screenshot (at the checkpoint, or when a step failed)'
+    ],
+    stepError: scene.stepError ? { ...scene.stepError } : null
 });
 
 // ---------------------------------------------------------------------------------------------
-// Rendered facts: what the generator actually drew, used to cross-check hand-authored labels.
-// Labelling guideline for the checkout button: "hidden" when at least half of its area or its
-// centre point is covered by a visible overlay, "partially_hidden" when any smaller part is.
+// Rendered facts: computed from the scene specification that the renderer draws (overlay
+// geometry, texts and flags), not read back from the pixels. Used to cross-check hand-authored
+// labels. Labelling guideline for the checkout button: "hidden" when at least half of its area
+// or its centre point is covered by a visible overlay, "partially_hidden" when any smaller part
+// is. Rule V1 implements the same guideline from pixels.
 // ---------------------------------------------------------------------------------------------
 
 export type CheckoutButtonVisibility = 'visible' | 'partially_hidden' | 'hidden' | 'absent';

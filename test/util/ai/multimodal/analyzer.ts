@@ -1,12 +1,19 @@
 /**
- * Checkpoint analyzer with two modes over the same input:
- *   xml_only        - page source + checkpoint log (what the existing analyzer reads today)
- *   xml_screenshot  - the same, plus deterministic visual signals from the screenshot
+ * Checkpoint analyzer with two deterministic modes over the same input:
+ *   tree_only        - rules over the page source and the checkpoint log (expected values and
+ *                      the step error the test reported)
+ *   tree_screenshot  - the same rules plus pixel rules over the screenshot
+ *
+ * Neither mode is the repository's existing FailureAnalysisAgent: that agent already sends the
+ * screenshot and the error/stack to an LLM, and it is not evaluated by this benchmark. Both modes
+ * reuse its rule-based fallback classifier for the step error, as evidence only.
  *
  * It answers a diagnostic question only ("is what the user sees consistent with the expected
  * state?"). It never decides checkout success: the deterministic Appium/app assertion does.
- * It receives a CheckpointInput and nothing else; labels are never passed in.
+ * It receives a CheckpointInput and nothing else: no case id, no label, no scene spec.
+ * This module is offline only; it is not wired into the WDIO hooks or postRunAIAnalyzer.
  */
+import { buildFallbackFailureAnalysis } from '../failureAnalysis.utils';
 import { formatBounds, RESOURCE_IDS } from './layout';
 import { findNode, parsePageSource } from './pageSource';
 import { decodePng, RgbImage } from './png';
@@ -20,6 +27,7 @@ import {
     FallbackMarker,
     ParsedPageSource,
     RuleId,
+    StepErrorEvidence,
     XmlEvidence
 } from './types';
 import { extractVisualSignals } from './visualSignals';
@@ -28,6 +36,7 @@ import { extractVisualSignals } from './visualSignals';
 export const RULE_CONFIDENCE = {
     treeDefect: 0.9,
     visualDefect: 0.85,
+    unexplainedStepFailure: 0.5,
     passWithVisualCheck: 0.9,
     passTreeOnly: 0.6,
     abstain: 0
@@ -85,12 +94,32 @@ const evaluateTree = (source: ParsedPageSource, input: CheckpointInput, disabled
     return findings;
 };
 
+/** Runs the repository's existing rule-based fallback classifier on the reported step error. */
+const classifyStepError = (input: CheckpointInput): StepErrorEvidence | null => {
+    const error = input.log.stepError;
+    if (!error) return null;
+    const existing = buildFallbackFailureAnalysis(
+        { testTitle: input.log.checkpoint, errorName: error.name, errorMessage: error.message, stackTrace: error.stack, xmlSource: input.pageSourceXml ?? undefined },
+        'Rule-based classification of the reported step error (no model call).'
+    );
+    return {
+        name: error.name,
+        message: error.message,
+        existingClassifier: {
+            category: existing.failureCategory,
+            ownership: existing.likelyOwnership,
+            flaky: existing.isLikelyFlaky,
+            confidence: existing.confidenceScore
+        }
+    };
+};
+
 type ScreenshotLoad = { image: RgbImage; fallback: null } | { image: null; fallback: FallbackMarker };
 
 const loadScreenshot = (png: Buffer | null, source: ParsedPageSource): ScreenshotLoad => {
     const unavailable = (reason: FallbackMarker['reason'], detail: string): ScreenshotLoad => ({
         image: null,
-        fallback: { marker: 'SCREENSHOT_UNAVAILABLE', reason, detail, usedMode: 'xml_only' }
+        fallback: { marker: 'SCREENSHOT_UNAVAILABLE', reason, detail, usedMode: 'tree_only' }
     });
     if (!png) return unavailable('missing', 'no screenshot was captured for this checkpoint');
     let image: RgbImage;
@@ -108,13 +137,12 @@ const loadScreenshot = (png: Buffer | null, source: ParsedPageSource): Screensho
 export const analyzeCheckpoint = (input: CheckpointInput, mode: AnalyzerMode, options: AnalyzerOptions = {}): AnalyzerResult => {
     const disabled = options.disabledRules ?? new Set<RuleId>();
     const result: AnalyzerResult = {
-        caseId: input.caseId,
         mode,
         verdict: 'abstain',
         confidence: RULE_CONFIDENCE.abstain,
         fallback: null,
         rulesFired: [],
-        evidence: { xmlNodes: [], visualSignals: [], logChecks: [] },
+        evidence: { xmlNodes: [], visualSignals: [], logChecks: [], stepError: null },
         summary: ''
     };
     const abstain = (reason: AbstainReason, rule: RuleId, summary: string): AnalyzerResult => {
@@ -159,24 +187,41 @@ export const analyzeCheckpoint = (input: CheckpointInput, mode: AnalyzerMode, op
     const treeFindings = evaluateTree(source, input, disabled, result.evidence.logChecks);
     treeFindings.forEach((finding) => result.rulesFired.push(finding.rule));
 
-    if (mode === 'xml_only') {
+    // E1: the step error the test reported, classified by the existing rule-based classifier.
+    const stepError = disabled.has('E1_step_error') ? null : classifyStepError(input);
+    if (stepError) {
+        result.evidence.stepError = stepError;
+        result.evidence.logChecks.push(
+            `step error: ${stepError.message.split('\n')[0]} -> existing fallback classifier: ${stepError.existingClassifier.category} (${stepError.existingClassifier.ownership}${stepError.existingClassifier.flaky ? ', likely flaky' : ''})`
+        );
+    }
+    const unexplained = (where: string): AnalyzerResult =>
+        fail(
+            'E1_step_error',
+            'unexplained_step_failure',
+            RULE_CONFIDENCE.unexplainedStepFailure,
+            `The test reported a failed step ("${(stepError as StepErrorEvidence).message.split('\n')[0]}"), but ${where} shows no cause. The existing fallback classifier calls it ${(stepError as StepErrorEvidence).existingClassifier.category}.`
+        );
+
+    if (mode === 'tree_only') {
         if (treeFindings.length > 0) {
             const first = treeFindings[0];
             return fail(first.rule, first.defect, RULE_CONFIDENCE.treeDefect, `Tree shows a defect: ${first.detail}.`);
         }
+        if (stepError) return unexplained('the tree');
         result.verdict = 'pass';
         result.confidence = RULE_CONFIDENCE.passTreeOnly;
-        result.summary = 'Tree matches the expected cart state. The rendered screen was not checked in this mode.';
+        result.summary = 'Tree matches the expected cart state and no step failed. The rendered screen was not checked in this mode.';
         return result;
     }
 
-    // xml_screenshot: same tree rules, plus the screenshot when it is usable.
+    // tree_screenshot: same tree rules, plus the screenshot when it is usable.
     const screenshot = loadScreenshot(input.screenshotPng, source);
     if (screenshot.fallback) {
         result.fallback = screenshot.fallback;
         result.rulesFired.push('F1_screenshot_fallback');
     }
-    const visual = screenshot.image ? extractVisualSignals(screenshot.image, source, input.log, disabled) : null;
+    const visual = screenshot.image ? extractVisualSignals(screenshot.image, source, input.log, disabled, options.regressions) : null;
     if (visual) {
         result.evidence.visualSignals = visual.signals;
         visual.defects.forEach((finding) => {
@@ -189,16 +234,17 @@ export const analyzeCheckpoint = (input: CheckpointInput, mode: AnalyzerMode, op
         const note = result.fallback ? ` (screenshot unavailable: ${result.fallback.reason}; decided on tree evidence)` : '';
         return fail(first.rule, first.defect, RULE_CONFIDENCE.treeDefect, `Tree shows a defect: ${first.detail}${note}.`);
     }
+    if (visual && visual.defects.length > 0) {
+        const first = visual.defects[0];
+        return fail(first.rule, first.defect, RULE_CONFIDENCE.visualDefect, `Tree looks fine, but the screen does not: ${first.detail}.`);
+    }
+    if (stepError) return unexplained(result.fallback ? `the tree (screenshot unavailable: ${result.fallback.reason})` : 'neither the tree nor the screen');
     if (result.fallback) {
         return abstain(
             'screenshot_unavailable',
             'F1_screenshot_fallback',
-            `SCREENSHOT_UNAVAILABLE (${result.fallback.reason}): fell back to xml_only. Provisional xml_only verdict is "pass", but the visual layer cannot be certified.`
+            `SCREENSHOT_UNAVAILABLE (${result.fallback.reason}): fell back to tree_only. Provisional tree_only verdict is "pass", but the visual layer cannot be certified.`
         );
-    }
-    if (visual && visual.defects.length > 0) {
-        const first = visual.defects[0];
-        return fail(first.rule, first.defect, RULE_CONFIDENCE.visualDefect, `Tree looks fine, but the screen does not: ${first.detail}.`);
     }
     if (visual && visual.ambiguities.length > 0) {
         const first = visual.ambiguities[0];

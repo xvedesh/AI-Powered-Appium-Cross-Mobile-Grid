@@ -55,7 +55,8 @@
     "benchmark": "node -r ts-node/register/transpile-only test/util/ai/multimodal/cli.ts",
     "benchmark:seeded": "node -r ts-node/register/transpile-only test/util/ai/multimodal/cli.ts --seed visual-rule-removed",
     "benchmark:seeded:mislabel": "node -r ts-node/register/transpile-only test/util/ai/multimodal/cli.ts --seed mislabel",
-    "benchmark:seeded:verify": "node scripts/benchmark/verify-seeded-failure.mjs visual-rule-removed mislabel",
+    "benchmark:seeded:healthy": "node -r ts-node/register/transpile-only test/util/ai/multimodal/cli.ts --seed healthy-false-alarm",
+    "benchmark:seeded:verify": "node scripts/benchmark/verify-seeded-failure.mjs visual-rule-removed mislabel healthy-false-alarm",
     "benchmark:fixtures": "node -r ts-node/register/transpile-only test/util/ai/multimodal/cli.ts --generate",
     "benchmark:allure": "allure generate allure-results/multimodal-benchmark -o allure-report/multimodal-benchmark --clean"
   },
