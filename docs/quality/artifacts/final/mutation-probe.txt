@@ -1,0 +1,19 @@
+# Mutation probe on the final analyzer sources (after the review follow-up)
+# $ node scripts/audit/mutation-probe.mjs --root . --tests "test/**/*.test.ts"
+[mutation] root=AI-Powered-Appium-Cross-Mobile-Grid tests="test/**/*.test.ts" unmutated: 101 tests, 0 failed
+[mutation] M01 killed         timeout result no longer flagged flaky (2 failing test(s))
+[mutation] M02 killed         confidence no longer clamped to [0,1] (2 failing test(s))
+[mutation] M03 killed         unknown model category passed through unvalidated (1 failing test(s))
+[mutation] M04 killed         environment failures attributed to qa_automation instead of infra (2 failing test(s))
+[mutation] M05 killed         interaction rule removed (1 failing test(s))
+[mutation] M06 killed         framework rule removed (1 failing test(s))
+[mutation] M07 killed         parsed model output labelled as fallback (1 failing test(s))
+[mutation] M08 killed         malformed-locator-text hint disabled (1 failing test(s))
+[mutation] M09 killed         locator-text mismatch hint disabled (1 failing test(s))
+[mutation] M10 killed         data-issue rule removed (1 failing test(s))
+[mutation] M11 killed         backend app bugs attributed to app_team (1 failing test(s))
+[mutation] M12 killed         no-such-element confidence lowered to 0.5 (1 failing test(s))
+[mutation] M13 killed         native context always treated as a context issue (baseline bug reintroduced) (1 failing test(s))
+[mutation] M14 killed         raw page-source XML searched by keyword rules (baseline bug reintroduced) (1 failing test(s))
+[mutation] killed 14/14 applicable mutations
+exit=0

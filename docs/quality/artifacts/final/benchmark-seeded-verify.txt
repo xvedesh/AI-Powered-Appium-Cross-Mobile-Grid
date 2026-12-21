@@ -1,0 +1,16 @@
+$ npm run benchmark:seeded:verify
+[seed:visual-rule-removed] Regression: the checkout-occlusion visual rule (V1_checkout_occlusion) is removed from the analyzer.
+[seed:visual-rule-removed] exit code: expected 1, actual 1
+[seed:visual-rule-removed] failing check: expected G5_visual_defects_detected [V01_overlay_covers_checkout, V06_keyboard_covers_checkout], actual G5_visual_defects_detected passed=false [V01_overlay_covers_checkout, V06_keyboard_covers_checkout]
+[seed:visual-rule-removed]   gate expected: 7/7 detected
+[seed:visual-rule-removed]   gate actual:   V01_overlay_covers_checkout: expected fail/checkout_button_occluded, actual pass; V06_keyboard_covers_checkout: expected fail/checkout_button_occluded, actual pass
+[seed:visual-rule-removed] other failing checks: G3_multimodal_min_accuracy, G7_abstain_and_fallback, G9_false_pass_only_known_limitations
+[seed:visual-rule-removed] OK: fails for the named reason
+[seed:mislabel] Mislabelled case: a labeller missed the red banner in V02 and marked the case healthy/pass.
+[seed:mislabel] exit code: expected 1, actual 1
+[seed:mislabel] failing check: expected G1_label_integrity [V02_error_banner_not_in_tree], actual G1_label_integrity passed=false [V02_error_banner_not_in_tree]
+[seed:mislabel]   gate expected: 0 label issues
+[seed:mislabel]   gate actual:   V02_error_banner_not_in_tree: label.appState.errorVisible matches fixture renderedFacts.errorVisible (expected true, actual false)
+[seed:mislabel] other failing checks: none
+[seed:mislabel] OK: fails for the named reason
+exit=0

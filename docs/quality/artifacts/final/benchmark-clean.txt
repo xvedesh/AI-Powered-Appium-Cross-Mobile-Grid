@@ -1,0 +1,55 @@
+$ npm run benchmark
+[benchmark] dataset synthetic-cart-checkpoint v1.0.0, labels v1: 23 cases (synthetic fixtures, local run, no device)
+[benchmark] screenshot modality: deterministic visual-signal extractor (pixel colours and synthetic 5x7 font reading); not a vision model
+[benchmark] vision-LLM adapter: not run - opt-in vision-LLM adapter; awaiting owner approval for model spend
+[benchmark] fixture determinism: 23/23 cases regenerate identically
+[benchmark] label integrity: 23/23 labels consistent with app state and fixtures
+
+case                                 class                expected                          xml_only                            xml_screenshot
+H01_healthy_qty1                     healthy              pass                              ok pass                             ok pass
+H02_healthy_qty2                     healthy              pass                              ok pass                             ok pass
+H03_healthy_with_toast               healthy              pass                              ok pass                             ok pass
+H04_healthy_qty3_other_product       healthy              pass                              ok pass                             ok pass
+V01_overlay_covers_checkout          visual_only_defect   fail(checkout_button_occluded)    XX pass                             ok fail(checkout_button_occluded)
+V02_error_banner_not_in_tree         visual_only_defect   fail(error_banner_not_in_tree)    XX pass                             ok fail(error_banner_not_in_tree)
+V03_total_blank                      visual_only_defect   fail(total_blank)                 XX pass                             ok fail(total_blank)
+V04_total_truncated                  visual_only_defect   fail(total_truncated)             XX pass                             ok fail(total_truncated)
+V05_quantity_render_mismatch         visual_only_defect   fail(quantity_render_mismatch)    XX pass                             ok fail(quantity_render_mismatch)
+V06_keyboard_covers_checkout         visual_only_defect   fail(checkout_button_occluded)    XX pass                             ok fail(checkout_button_occluded)
+V07_total_render_mismatch            visual_only_defect   fail(total_render_mismatch)       XX pass                             ok fail(total_render_mismatch)
+T01_tree_error_banner                tree_visible_defect  fail(tree_error_state)            ok fail(tree_error_state)           ok fail(tree_error_state)
+T02_tree_quantity_mismatch           tree_visible_defect  fail(tree_quantity_mismatch)      ok fail(tree_quantity_mismatch)     ok fail(tree_quantity_mismatch)
+T03_checkout_button_missing          tree_visible_defect  fail(checkout_button_missing)     ok fail(checkout_button_missing)    ok fail(checkout_button_missing)
+T04_tree_total_mismatch              tree_visible_defect  fail(tree_total_mismatch)         ok fail(tree_total_mismatch)        ok fail(tree_total_mismatch)
+T05_tree_error_screenshot_missing    tree_visible_defect  fail(tree_error_state)            ok fail(tree_error_state)           ok fail(tree_error_state) [SCREENSHOT_UNAVAILABLE(missing)]
+A01_screenshot_missing               abstain_expected     abstain                           XX pass                             ok abstain(screenshot_unavailable) [SCREENSHOT_UNAVAILABLE(missing)]
+A02_screenshot_corrupt               abstain_expected     abstain                           XX pass                             ok abstain(screenshot_unavailable) [SCREENSHOT_UNAVAILABLE(corrupt)]
+A03_screenshot_dimension_mismatch    abstain_expected     abstain                           XX pass                             ok abstain(screenshot_unavailable) [SCREENSHOT_UNAVAILABLE(dimension_mismatch)]
+A04_transition_ambiguous             abstain_expected     abstain                           ok abstain(ambiguous_screen_state)  ok abstain(ambiguous_screen_state)
+A05_partial_occlusion_ambiguous      abstain_expected     abstain                           XX pass                             ok abstain(partial_occlusion_ambiguous)
+A06_page_source_missing              abstain_expected     abstain                           ok abstain(xml_unavailable)         ok abstain(xml_unavailable)
+L01_invisible_tap_interceptor        known_limitation     fail(checkout_tap_intercepted)    XX pass                             XX pass
+
+mode            n   correct  accuracy  95% CI (Wilson)    abstained  selective acc.  false passes
+xml_only        23  11       47.8%     [29.2%, 67.0%]     2 (8.7%)   42.9%           8 [V01_overlay_covers_checkout, V02_error_banner_not_in_tree, V03_total_blank, V04_total_truncated, V05_quantity_render_mismatch, V06_keyboard_covers_checkout, V07_total_render_mismatch, L01_invisible_tap_interceptor]
+xml_screenshot  23  22       95.7%     [79.0%, 99.2%]     6 (26.1%)  94.1%           1 [L01_invisible_tap_interceptor]
+excluding abstain-labelled cases: xml_only 9/17, xml_screenshot 16/17
+
+[benchmark] known outcome mismatch V05_quantity_render_mismatch: deterministic checkout=passed, xml_only=pass, xml_screenshot=fail(quantity_render_mismatch). The deterministic result decides checkout success; the finding goes to triage.
+[benchmark] diagnostic vs deterministic disagreements (xml_screenshot): V02_error_banner_not_in_tree(det=passed, diag=fail/error_banner_not_in_tree), V03_total_blank(det=passed, diag=fail/total_blank), V04_total_truncated(det=passed, diag=fail/total_truncated), V05_quantity_render_mismatch(det=passed, diag=fail/quantity_render_mismatch), V07_total_render_mismatch(det=passed, diag=fail/total_render_mismatch), L01_invisible_tap_interceptor(det=failed, diag=pass)
+[benchmark] fallback markers: T05_tree_error_screenshot_missing SCREENSHOT_UNAVAILABLE(missing); A01_screenshot_missing SCREENSHOT_UNAVAILABLE(missing); A02_screenshot_corrupt SCREENSHOT_UNAVAILABLE(corrupt); A03_screenshot_dimension_mismatch SCREENSHOT_UNAVAILABLE(dimension_mismatch)
+
+[gate] PASS G0_fixture_determinism
+[gate] PASS G1_label_integrity
+[gate] PASS G2_input_isolation
+[gate] PASS G3_multimodal_min_accuracy
+[gate] PASS G4_multimodal_beats_xml_only
+[gate] PASS G5_visual_defects_detected
+[gate] PASS G6_tree_defects_both_modes
+[gate] PASS G7_abstain_and_fallback
+[gate] PASS G8_known_outcome_mismatch
+[gate] PASS G9_false_pass_only_known_limitations
+[gate] PASSED 10/10 checks (gate v1.0.0)
+[report] reports/multimodal-benchmark/index.html | reports/multimodal-benchmark/results.json | reports/multimodal-benchmark/summary.txt
+[report] allure results: allure-results/multimodal-benchmark (47 results). View: npx allure generate allure-results/multimodal-benchmark -o allure-report/multimodal-benchmark --clean
+exit=0

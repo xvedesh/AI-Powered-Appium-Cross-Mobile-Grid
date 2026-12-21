@@ -1,0 +1,160 @@
+$ npm run test:unit:coverage
+>>> [WARN]: QA API token is placeholder. Set TEST_ENV-specific token or API_TOKEN.
+✔ resolvePlatform accepts aliases and full names and rejects unknown platforms (2.2182ms)
+✔ resolveAppiumServer prefers the per-platform server, then APPIUM_SERVER, then localhost:4723 (0.2952ms)
+✔ default base path keeps /wd/hub for Android and / for iOS unless overridden (0.2279ms)
+✔ parseServerUrl keeps an explicit path, falls back to the default path and infers ports (1.6396ms)
+✔ remote-server detection and chromedriver autodownload server args (0.3061ms)
+✔ resolveTestEnvironment maps aliases and reports unknown names as a qa fallback (0.2652ms)
+✔ native capability builders require an app path and map env overrides (31.6643ms)
+✔ importing the android-native caps module without an app path still fails fast (backward compatible) (12.027ms)
+✔ android-web caps no longer carry the invalid appium:chromedriverAutodownload capability (19.5159ms)
+✔ backward-compatible caps aliases re-export the native capabilities (44.4831ms)
+✔ createWdioConfig: local mode spawns the appium service with server args; remote mode does not (159.3142ms)
+✔ regression: an assertion mismatch on a native run is not classified as context_issue just because the context is NATIVE_APP (3.5732ms)
+✔ regression: bounds numbers inside page-source XML do not turn a failure into app_bug or data_issue (0.748ms)
+✔ regression: an Android crash dialog in the page source wins over the element-not-found symptom (0.3822ms)
+✔ crash rule needs the system dialog structure: ordinary app copy like "has stopped" is not a crash (0.199ms)
+✔ a System UI crash/ANR dialog is a device-health (environment) problem, not an app defect (0.2824ms)
+✔ no-such-element errors are locator issues owned by automation (0.2248ms)
+✔ click interception is an interaction issue flagged as flaky (0.2765ms)
+✔ a failed context switch is a context issue (0.1797ms)
+✔ Appium connectivity failures are environment issues owned by infra, not automation (0.266ms)
+✔ invalid credentials are a data issue (0.2682ms)
+✔ HTTP 503 from the backend is an app bug owned by the backend team (0.2296ms)
+✔ a fatal exception without backend wording is an app bug owned by the app team (0.2701ms)
+✔ a TypeError in a page object is a framework issue (0.2015ms)
+✔ a timeout on a concrete locator literal is a locator issue, not a wait problem (0.4351ms)
+✔ a plain timeout without a locator literal stays a synchronization issue (0.2038ms)
+✔ the fallback reason is carried into the evidence list (0.3079ms)
+✔ extractJsonObject finds a JSON object wrapped in prose and returns null for empty text (0.8007ms)
+✔ parseFailureAnalysisResponse rejects malformed JSON instead of guessing (1.1805ms)
+✔ parseFailureAnalysisResponse normalizes unknown enums, clamps confidence and filters non-string evidence (3.2263ms)
+✔ parseFailureAnalysisResponse maps a non-numeric confidence to the low default (0.2383ms)
+✔ formatFailureAnalysisText renders the decision fields reviewers read in Allure (0.585ms)
+✔ the model prompt is JSON-only, bounded in size and never inlines the screenshot bytes (0.3678ms)
+✔ locator strategy is derived from the selector prefix (1.7554ms)
+✔ malformed-text heuristic flags glued punctuation and leaves real product names alone (0.3918ms)
+✔ regression: a malformed product literal other than the demo typo is detected (1.4768ms)
+✔ expected product name comes from CHECKOUT_DATA for the purchase spec only (0.5871ms)
+✔ stack location points at the page-object frame and selector-builder hint is set (1.4393ms)
+✔ healthy checkpoint: both modes pass; only xml_screenshot certifies the screen (154.4495ms)
+✔ xml_only never reads the screenshot: garbage bytes do not change its verdict (31.4698ms)
+✔ visual-only defect V01_overlay_covers_checkout: tree looks fine (xml_only pass), screenshot rule V1_checkout_occlusion fails it (459.6102ms)
+✔ visual-only defect V02_error_banner_not_in_tree: tree looks fine (xml_only pass), screenshot rule V2_untracked_error_banner fails it (725.4913ms)
+✔ visual-only defect V03_total_blank: tree looks fine (xml_only pass), screenshot rule V3_total_render fails it (395.0464ms)
+✔ visual-only defect V04_total_truncated: tree looks fine (xml_only pass), screenshot rule V3_total_render fails it (301.6066ms)
+✔ visual-only defect V05_quantity_render_mismatch: tree looks fine (xml_only pass), screenshot rule V4_quantity_render fails it (301.4288ms)
+✔ visual-only defect V06_keyboard_covers_checkout: tree looks fine (xml_only pass), screenshot rule V1_checkout_occlusion fails it (309.2494ms)
+✔ visual-only defect V07_total_render_mismatch: tree looks fine (xml_only pass), screenshot rule V3_total_render fails it (318.5815ms)
+✔ V02 evidence includes the untracked region and the banner text read from pixels (148.7715ms)
+✔ tree-visible defect T01_tree_error_banner: both modes fail with tree_error_state (171.2983ms)
+✔ tree-visible defect T02_tree_quantity_mismatch: both modes fail with tree_quantity_mismatch (149.8032ms)
+✔ tree-visible defect T03_checkout_button_missing: both modes fail with checkout_button_missing (156.668ms)
+✔ tree-visible defect T04_tree_total_mismatch: both modes fail with tree_total_mismatch (155.2724ms)
+✔ disabled checkout button in the tree is a defect; V1 is not applied to it (143.0028ms)
+✔ fallback: missing/corrupt/mismatched screenshot -> SCREENSHOT_UNAVAILABLE marker and abstain (151.6378ms)
+✔ fallback with a tree defect still fails on tree evidence and keeps the marker (0.4221ms)
+✔ abstain: missing or unreadable page source, ambiguous anchors, partial occlusion (280.2414ms)
+✔ known limitation L01: an invisible tap interceptor is missed by both modes (143.2379ms)
+✔ disabling tree rules and the anchor rule changes outcomes (rules are independent) (1000.2484ms)
+✔ checkout bounds that extend past the screenshot are not measured as occlusion (abstain, not a defect) (144.8915ms)
+✔ classifyRenderedTotal separates blank, truncated and mismatched totals (0.1825ms)
+✔ triage maps results into the existing FailureAnalysisResult schema (487.5125ms)
+✔ label isolation: analyzer-side modules never import label, scoring or fixture-loading code (1.7603ms)
+✔ no benchmark module reads provider credentials or the environment directly (except the CLI entry) (2.7359ms)
+✔ dataset: committed fixtures regenerate identically from the versioned scene specs (4350.0115ms)
+✔ dataset: generation is deterministic and the corrupt case really is corrupt (2756.9858ms)
+✔ dataset: tampering with a committed fixture fails G0 for that case (8279.861ms)
+✔ dataset: regenerating fixtures never touches hand-authored labels (5547.6702ms)
+✔ dataset: analyzer input carries only page source, screenshot, log and id, and is frozen (1.7852ms)
+✔ labels: every committed label is consistent with its app state and with the rendered fixture (0.1258ms)
+✔ labels: each integrity rule fires on a contradicting label (15.6624ms)
+✔ scoring: Wilson interval, correctness requires the defect class, outcome disagreement (0.2704ms)
+✔ clean run: per-mode accuracy and abstention on the same 23 labelled cases (8122.889ms)
+✔ seeded regression "visual-rule-removed" fails G5 for V01 and V06 by name (8283.5451ms)
+✔ seeded mislabel fails only G1 (label integrity) for V02, while accuracy alone would still pass (8408.8418ms)
+✔ gate: input isolation, missing known mismatch and unexpected false passes are reported (1.5941ms)
+✔ reports: scorecard, HTML and console summary carry the decision rule, provenance and evidence (2854.6319ms)
+✔ reports: files are written, and Allure cleanup only removes files the writer owns (3044.1867ms)
+✔ cli: argument parsing and exit codes (0 clean, 1 seeded, 2 usage) (45437.6938ms)
+✔ vision adapter: off by default, needs every bound when opted in, and never runs (0.9704ms)
+✔ png: encode/decode round-trips RGB pixels exactly (6.6479ms)
+✔ png: decodes every scanline filter (None, Sub, Up, Average, Paeth) (2.1026ms)
+✔ png: decodes RGBA by dropping the alpha channel (1.9571ms)
+✔ png: rejects bad signature, CRC mismatch, truncation, missing chunks and unsupported formats (21.8723ms)
+✔ canvas: every font character reads back as itself; blank reads as empty; a cut glyph reads as "?" (12.2934ms)
+✔ pageSource: builder and reader round-trip ids, text, bounds and escaped characters (2.413ms)
+✔ pageSource: optional nodes follow the model (missing/disabled checkout, transition root) (1.5521ms)
+✔ pageSource: reader rejects documents without a usable hierarchy root (0.3361ms)
+✔ layout: bounds format and parse are inverse; malformed bounds parse to undefined (0.1958ms)
+✔ page variant routing: browserName means mobile web, otherwise iOS/Android by driver traits (2.3479ms)
+✔ flow support matrix only claims flows that have a real page-object implementation (0.592ms)
+✔ price and item-count parsing is strict so blank or truncated totals fail loudly (1.681ms)
+✔ selector builders embed the requested text (0.2586ms)
+✔ selector strategy: new and repaired Android selectors use resource ids or accessibility ids, never XPath (0.952ms)
+✔ auth-failure dataset covers the three source-verified rejection paths with distinct messages (1.2914ms)
+✔ pollUntil returns as soon as the condition holds (10.942ms)
+✔ pollUntil returns the last observed value when the timeout passes (27.3661ms)
+✔ pollUntilEquals compares with Object.is and uses default timings when none are given (1.1048ms)
+✔ parseFailureAnalysisResponse parses structured JSON payload (1.8312ms)
+✔ buildFallbackFailureAnalysis classifies timeout failures as synchronization issues (1.0214ms)
+✔ buildFallbackFailureAnalysis handles missing artifacts without crashing (0.7699ms)
+✔ buildFallbackFailureAnalysis treats locator-literal timeout failures as locator issues (1.2661ms)
+ℹ tests 101
+ℹ suites 0
+ℹ pass 101
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 108523.6752
+----------------------------|---------|----------|---------|---------|------------------------------
+File                        | % Stmts | % Branch | % Funcs | % Lines | Uncovered Line #s            
+----------------------------|---------|----------|---------|---------|------------------------------
+All files                   |   99.79 |    94.87 |     100 |   99.79 |                              
+ config                     |   99.43 |    94.11 |     100 |   99.43 |                              
+  android.caps.ts           |     100 |      100 |     100 |     100 |                              
+  constants.ts              |     100 |      100 |     100 |     100 |                              
+  env.provider.ts           |   96.22 |    83.33 |     100 |   96.22 | 46-47                        
+  ios.caps.ts               |     100 |      100 |     100 |     100 |                              
+  server.provider.ts        |     100 |    94.87 |     100 |     100 | 7-8                          
+ config/caps                |     100 |    95.23 |     100 |     100 |                              
+  android.native.caps.ts    |     100 |     90.9 |     100 |     100 | 28                           
+  android.web.caps.ts       |     100 |      100 |     100 |     100 |                              
+  ios.native.caps.ts        |     100 |      100 |     100 |     100 |                              
+  ios.web.caps.ts           |     100 |      100 |     100 |     100 |                              
+ config/envs                |     100 |      100 |     100 |     100 |                              
+  qa.ts                     |     100 |      100 |     100 |     100 |                              
+  stage.ts                  |     100 |      100 |     100 |     100 |                              
+ pageobjects                |     100 |      100 |     100 |     100 |                              
+  pageVariant.ts            |     100 |      100 |     100 |     100 |                              
+ util                       |     100 |      100 |     100 |     100 |                              
+  pollUntil.ts              |     100 |      100 |     100 |     100 |                              
+ util/ai                    |     100 |    93.33 |     100 |     100 |                              
+  failureAnalysis.prompt.ts |     100 |       25 |     100 |     100 | 39-44                        
+  failureAnalysis.utils.ts  |     100 |    92.63 |     100 |     100 | 35,111,160,170,329-331       
+  failureSignalExtractor.ts |     100 |      100 |     100 |     100 |                              
+ util/ai/multimodal         |   99.79 |    95.03 |     100 |   99.79 |                              
+  analyzer.ts               |     100 |    90.14 |     100 |     100 | 50,74,76-80,82,109,133       
+  benchmark.ts              |     100 |    96.55 |     100 |     100 | 65                           
+  canvas.ts                 |     100 |      100 |     100 |     100 |                              
+  cli.ts                    |   96.19 |    88.63 |     100 |   96.19 | 67-68,104-105                
+  fixtures.ts               |     100 |    96.87 |     100 |     100 | 153,167                      
+  gate.ts                   |     100 |    92.53 |     100 |     100 | 38-40,155,157                
+  labelIntegrity.ts         |     100 |      100 |     100 |     100 |                              
+  layout.ts                 |     100 |      100 |     100 |     100 |                              
+  pageSource.ts             |     100 |      100 |     100 |     100 |                              
+  png.ts                    |   98.95 |    98.73 |     100 |   98.95 | 113-114                      
+  report.ts                 |     100 |    93.07 |     100 |     100 | 41,60,72,74,83,165,215       
+  scenes.ts                 |     100 |    98.46 |     100 |     100 | 370                          
+  scoring.ts                |     100 |      100 |     100 |     100 |                              
+  triage.ts                 |     100 |    85.71 |     100 |     100 | 63                           
+  visionAdapter.ts          |     100 |      100 |     100 |     100 |                              
+  visualSignals.ts          |     100 |     90.9 |     100 |     100 | ...0,159-165,169,177-183,187 
+----------------------------|---------|----------|---------|---------|------------------------------
+[coverage] lane=analyzer  files= 3 lines=100% (503/503) branches=93.33% (140/150)
+[coverage] lane=config    files=13 lines=99.66% (590/592) branches=95.92% (94/98)
+[coverage] lane=benchmark files=16 lines=99.79% (2857/2863) branches=95.03% (784/825)
+[coverage] lane summary written to coverage/unit/coverage-lanes.json
+exit=0

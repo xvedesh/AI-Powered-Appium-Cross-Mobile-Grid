@@ -45,6 +45,7 @@ Counts are from runner output (node:test spec/JUnit reporter, WDIO launcher summ
 | **After Task 1:** unit tests | local, node:test | 46 | 46 | 46 | 0 | 0 | 0 |
 | **After Task 1:** TypeScript build gate | local | 1 | 1 | 1 | 0 | 0 | 0 |
 | **After Task 1:** WDIO E2E (each of 4 lanes) | device | 10 | 0 | 0 | 0 | 0 | 10 |
+| **Final branch head** (review follow-up + Task 2): unit tests | local, node:test | 101 | 101 | 101 | 0 | 0 | 0 |
 
 The 8 new E2E tests are **authored but not executed (no device)**. They typecheck and load, and
 they are not counted as passing coverage anywhere in this repository.
@@ -144,17 +145,21 @@ test, which covers behaviour baseline did not have. The same tests pass on the r
 
 ## 7. Before and after
 
-| Measure | Baseline | After Task 1 |
-|---|---|---|
-| Typecheck | exit 2 (2 errors) | exit 0 |
-| Unit tests (executed / passed) | 4 / 4 | 46 / 46 |
-| Mutations killed | 1 / 12 | 14 / 14 |
-| Analyzer lane lines / branches | 58.08% / 43.75% | 100% / 93.15% |
-| Config lane lines / branches | 0% / 0% | 99.65% / 95.56% |
-| E2E declarations (not executed) | 2 in 2 files | 10 in 6 files |
-| E2E executed on any device | 0 | 0 |
+| Measure | Baseline | After Task 1 | Final branch head |
+|---|---|---|---|
+| Typecheck | exit 2 (2 errors) | exit 0 | exit 0 |
+| Unit tests (executed / passed) | 4 / 4 | 46 / 46 | 101 / 101 |
+| Mutations killed | 1 / 12 | 14 / 14 | 14 / 14 |
+| Analyzer lane lines / branches | 58.08% / 43.75% | 100% / 93.15% | 100% (503/503) / 93.33% (140/150) |
+| Config lane lines / branches | 0% / 0% | 99.65% / 95.56% | 99.66% (590/592) / 95.92% (94/98), now including `test/util/pollUntil.ts` |
+| Benchmark lane lines / branches (Task 2, new code) | n/a | n/a | 99.79% (2857/2863) / 95.03% (784/825) |
+| E2E declarations (not executed) | 2 in 2 files | 10 in 6 files | 10 in 6 files |
+| E2E executed on any device | 0 | 0 | 0 |
 
 After-Task-1 evidence: [after/](artifacts/after/) (typecheck, spec output and JUnit, coverage, mutation probe, E2E inventory).
+Final-head evidence: [final/](artifacts/final/). The final column counts the review follow-up (structural crash-dialog
+rule, `pollUntil`) and the Task 2 benchmark tests. The 101 tests break down as: config 11, analyzer branches 22,
+analyzer utils 4, signal extractor 5, pageVariant 6, pollUntil 3, multimodal 50.
 
 ## 8. Blocked lanes and exact requirements
 

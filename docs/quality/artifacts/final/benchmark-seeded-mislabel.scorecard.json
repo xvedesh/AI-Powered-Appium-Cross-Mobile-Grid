@@ -1,0 +1,120 @@
+{
+  "dataset": {
+    "id": "synthetic-cart-checkpoint",
+    "version": "1.0.0",
+    "labelVersion": 1,
+    "fixtureRoot": "test/fixtures/multimodal-benchmark",
+    "cases": 23
+  },
+  "seed": {
+    "seed": "mislabel",
+    "description": "Mislabelled case: a labeller missed the red banner in V02 and marked the case healthy/pass.",
+    "disabledRules": [],
+    "labelOverrides": {
+      "V02_error_banner_not_in_tree": "seeded/mislabel/V02_error_banner_not_in_tree.label.json"
+    }
+  },
+  "gate": {
+    "version": "1.0.0",
+    "passed": false,
+    "checks": [
+      {
+        "id": "G0_fixture_determinism",
+        "description": "Committed fixtures equal a fresh regeneration from the versioned scene specs",
+        "passed": true,
+        "expected": "0 mismatches over 23 cases",
+        "actual": "0 mismatches",
+        "cases": []
+      },
+      {
+        "id": "G1_label_integrity",
+        "description": "Labels are internally consistent and agree with what the fixture actually renders",
+        "passed": false,
+        "expected": "0 label issues",
+        "actual": "V02_error_banner_not_in_tree: label.appState.errorVisible matches fixture renderedFacts.errorVisible (expected true, actual false)",
+        "cases": [
+          "V02_error_banner_not_in_tree"
+        ]
+      },
+      {
+        "id": "G2_input_isolation",
+        "description": "Analyzer inputs contain only page source, screenshot, checkpoint log and case id (no label fields)",
+        "passed": true,
+        "expected": "input keys = caseId,pageSourceXml,screenshotPng,log",
+        "actual": "all inputs match",
+        "cases": []
+      },
+      {
+        "id": "G3_multimodal_min_accuracy",
+        "description": "xml_screenshot accuracy is at least 90.0%",
+        "passed": true,
+        "expected": ">= 90.0%",
+        "actual": "91.3% (21/23)",
+        "cases": [
+          "V02_error_banner_not_in_tree",
+          "L01_invisible_tap_interceptor"
+        ]
+      },
+      {
+        "id": "G4_multimodal_beats_xml_only",
+        "description": "xml_screenshot is more accurate than xml_only on the same labelled cases",
+        "passed": true,
+        "expected": "xml_screenshot > xml_only",
+        "actual": "xml_screenshot 91.3% vs xml_only 52.2%",
+        "cases": []
+      },
+      {
+        "id": "G5_visual_defects_detected",
+        "description": "Every visually wrong case whose tree looks plausible is caught by xml_screenshot with the labelled defect",
+        "passed": true,
+        "expected": "6/6 detected",
+        "actual": "all detected",
+        "cases": []
+      },
+      {
+        "id": "G6_tree_defects_both_modes",
+        "description": "Defects visible in the tree are caught by both modes",
+        "passed": true,
+        "expected": "both modes correct on every tree_visible_defect case",
+        "actual": "all caught",
+        "cases": []
+      },
+      {
+        "id": "G7_abstain_and_fallback",
+        "description": "xml_screenshot abstains where the label says to, and marks every unusable screenshot with SCREENSHOT_UNAVAILABLE",
+        "passed": true,
+        "expected": "abstain on abstain-labelled cases; fallback marker on unusable screenshots",
+        "actual": "as expected",
+        "cases": []
+      },
+      {
+        "id": "G8_known_outcome_mismatch",
+        "description": "The known outcome mismatch (deterministic checkout passes, screen is wrong) is present and detected only with the screenshot",
+        "passed": true,
+        "expected": "at least 1 labelled known outcome mismatch; deterministic passed; xml_only pass; xml_screenshot fail with the labelled defect",
+        "actual": "checked: V05_quantity_render_mismatch",
+        "cases": [
+          "V05_quantity_render_mismatch"
+        ]
+      },
+      {
+        "id": "G9_false_pass_only_known_limitations",
+        "description": "xml_screenshot never says pass on a failing case except documented known limitations",
+        "passed": true,
+        "expected": "false passes subset of known limitations [L01_invisible_tap_interceptor]",
+        "actual": "false passes: [L01_invisible_tap_interceptor]",
+        "cases": []
+      }
+    ]
+  },
+  "metrics": {
+    "xml_only": {
+      "n": 23,
+      "correct": 12
+    },
+    "xml_screenshot": {
+      "n": 23,
+      "correct": 21
+    }
+  }
+}
