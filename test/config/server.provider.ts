@@ -25,13 +25,19 @@ export const resolveAppiumServer = (platform: PlatformTarget, env: EnvLike = pro
 };
 
 /**
- * Default Appium base path used when the server URL does not carry one.
- * Android keeps the historic `/wd/hub` default, iOS keeps `/`.
+ * Default Appium base path for an explicitly configured (remote or manually started) server
+ * whose URL does not carry one. Android keeps the historic `/wd/hub` default, iOS keeps `/`.
+ * In local mode this value is not used: @wdio/appium-service starts Appium with base path `/`
+ * and sets that path on every capability, so createWdioConfig uses `/` there (see
+ * LOCAL_SERVICE_BASE_PATH).
  */
 export const resolveDefaultBasePath = (platform: PlatformTarget, env: EnvLike = process.env): string =>
     platform.startsWith('android')
         ? (env.ANDROID_APPIUM_BASE_PATH ?? env.APPIUM_BASE_PATH ?? '/wd/hub')
         : (env.IOS_APPIUM_BASE_PATH ?? env.APPIUM_BASE_PATH ?? '/');
+
+/** Base path of the Appium server that @wdio/appium-service starts in local mode (its default). */
+export const LOCAL_SERVICE_BASE_PATH = '/';
 
 /** True when the run targets an already running (remote or manually started) Appium server. */
 export const isExplicitRemoteServer = (env: EnvLike = process.env): boolean =>
@@ -40,18 +46,19 @@ export const isExplicitRemoteServer = (env: EnvLike = process.env): boolean =>
 /**
  * Server-side Appium arguments for the locally spawned Appium (WDIO appium service).
  *
- * Chromedriver autodownload is an Appium *server* security feature
+ * Chromedriver autodownload is an Appium *server* insecure feature
  * (`--allow-insecure uiautomator2:chromedriver_autodownload`), not a session capability.
  * The baseline passed it as `appium:chromedriverAutodownload`, which the UiAutomator2
- * driver ignores and which failed the TypeScript build. ANDROID_CHROMEDRIVER_AUTODOWNLOAD
- * keeps its meaning (default true) but now maps to the server flag for android-web.
+ * driver ignores and which failed the TypeScript build. It now maps to the server flag for
+ * android-web, and it is **opt-in**: it downloads and runs a chromedriver binary, so it is
+ * enabled only with ANDROID_CHROMEDRIVER_AUTODOWNLOAD=true (default false).
  */
 export const resolveAppiumServiceArgs = (platform: PlatformTarget, env: EnvLike = process.env): Record<string, string> => {
     if (platform !== 'android-web') {
         return {};
     }
 
-    const autodownload = (env.ANDROID_CHROMEDRIVER_AUTODOWNLOAD ?? 'true').toLowerCase() === 'true';
+    const autodownload = (env.ANDROID_CHROMEDRIVER_AUTODOWNLOAD ?? 'false').toLowerCase() === 'true';
     return autodownload ? { allowInsecure: 'uiautomator2:chromedriver_autodownload' } : {};
 };
 

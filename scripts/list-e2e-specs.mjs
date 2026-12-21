@@ -10,10 +10,11 @@ import { createRequire } from 'node:module';
 import { spawnSync } from 'node:child_process';
 
 const require = createRequire(import.meta.url);
+const { offlineEnv } = require('./offline-env.cjs');
 const platform = process.argv[2] ?? 'android-native';
 const mochaBin = require.resolve('mocha/bin/mocha.js');
-const env = { ...process.env, PLATFORM: platform };
-delete env.OPENAI_API_KEY;
+// Offline environment: no OPENAI_API_KEY, dotenv pointed at a missing file, POST_RUN_AI=false.
+const env = { ...offlineEnv(), PLATFORM: platform };
 
 const run = spawnSync(process.execPath, [
     mochaBin, '--dry-run', '--require', 'ts-node/register/transpile-only', '--extension', 'ts',

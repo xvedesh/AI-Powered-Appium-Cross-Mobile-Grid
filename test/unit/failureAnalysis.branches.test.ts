@@ -104,13 +104,18 @@ test('a System UI crash/ANR dialog is a device-health (environment) problem, not
 // ---------------------------------------------------------------------------------------------
 // Branch coverage of the rule-based classifier (each assertion checks the decision, not just
 // that a result object exists).
+//
+// Note on confidence values: assertions such as `confidenceScore === 0.82` or `0.9` pin the
+// hand-set constants written in the classifier's rules. They are characterization checks (a
+// change to a rule's constant must be deliberate), not evidence that these numbers are
+// calibrated probabilities. The classifier has no calibration data.
 // ---------------------------------------------------------------------------------------------
 
 test('no-such-element errors are locator issues owned by automation', () => {
     const result = classify({ testTitle: 'login', errorMessage: 'no such element: Unable to locate element ~Login Button' });
     assert.equal(result.failureCategory, 'locator_issue');
     assert.equal(result.likelyOwnership, 'qa_automation');
-    assert.equal(result.confidenceScore, 0.82);
+    assert.equal(result.confidenceScore, 0.82); // hand-set rule constant, not calibrated
     assert.equal(result.isLikelyAutomationIssue, true);
 });
 
@@ -163,7 +168,7 @@ test('a timeout on a concrete locator literal is a locator issue, not a wait pro
         errorMessage: 'element ("//android.widget.Button[@resource-id=\'com.example:id/cartBt\']") still not displayed after 5000ms'
     });
     assert.equal(result.failureCategory, 'locator_issue');
-    assert.equal(result.confidenceScore, 0.9);
+    assert.equal(result.confidenceScore, 0.9); // hand-set rule constant, not calibrated
     assert.equal(result.isLikelyFlaky, false);
 });
 

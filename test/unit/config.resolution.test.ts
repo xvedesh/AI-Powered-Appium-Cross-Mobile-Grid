@@ -62,7 +62,7 @@ test('resolveAppiumServer prefers the per-platform server, then APPIUM_SERVER, t
     assert.equal(resolveAppiumServer('android-native', {}), 'http://127.0.0.1:4723');
 });
 
-test('default base path keeps /wd/hub for Android and / for iOS unless overridden', () => {
+test('remote-server default base path keeps /wd/hub for Android and / for iOS unless overridden', () => {
     assert.equal(resolveDefaultBasePath('android-native', {}), '/wd/hub');
     assert.equal(resolveDefaultBasePath('ios-native', {}), '/');
     assert.equal(resolveDefaultBasePath('android-web', { APPIUM_BASE_PATH: '/custom' }), '/custom');
@@ -83,8 +83,10 @@ test('parseServerUrl keeps an explicit path, falls back to the default path and 
 test('remote-server detection and chromedriver autodownload server args', () => {
     assert.equal(isExplicitRemoteServer({}), false);
     assert.equal(isExplicitRemoteServer({ ANDROID_APPIUM_SERVER: 'http://x:4723' }), true);
-    assert.deepEqual(resolveAppiumServiceArgs('android-web', {}), { allowInsecure: 'uiautomator2:chromedriver_autodownload' });
+    // Opt-in: the insecure autodownload feature is off unless explicitly enabled.
+    assert.deepEqual(resolveAppiumServiceArgs('android-web', {}), {});
     assert.deepEqual(resolveAppiumServiceArgs('android-web', { ANDROID_CHROMEDRIVER_AUTODOWNLOAD: 'false' }), {});
+    assert.deepEqual(resolveAppiumServiceArgs('android-web', { ANDROID_CHROMEDRIVER_AUTODOWNLOAD: 'TRUE' }), { allowInsecure: 'uiautomator2:chromedriver_autodownload' });
     assert.deepEqual(resolveAppiumServiceArgs('android-native', {}), {});
     assert.deepEqual(resolveAppiumServiceArgs('ios-web', {}), {});
 });
@@ -153,13 +155,18 @@ test('createWdioConfig: local mode spawns the appium service with server args; r
     try {
         const { createWdioConfig } = freshRequire<typeof import('../../wdio.base.conf')>('../../wdio.base.conf');
 
-        const local = withEnv({}, () => ({
+        const local = withEnv({ ANDROID_CHROMEDRIVER_AUTODOWNLOAD: 'true' }, () => ({
             config: createWdioConfig({ platform: 'android-web', capabilities: [{}] }),
             platformEnv: process.env.PLATFORM,
             resultsEnv: process.env.ALLURE_RESULTS_DIR
         }));
         assert.deepEqual(local.config.services, [['appium', { args: { allowInsecure: 'uiautomator2:chromedriver_autodownload' } }]]);
-        assert.equal(local.config.path, '/wd/hub');
+        // Local mode: the service starts Appium on "/" and sets it on each capability, so the config
+        // uses "/" too instead of logging a "/wd/hub" that is never used (audit F12).
+        assert.equal(local.config.path, '/');
+        assert.deepEqual(withEnv({}, () => createWdioConfig({ platform: 'android-web', capabilities: [{}] })).services, [['appium', {}]]);
+        const remoteAndroid = withEnv({ ANDROID_APPIUM_SERVER: 'http://grid.local:4444' }, () => createWdioConfig({ platform: 'android-native', capabilities: [{}] }));
+        assert.equal(remoteAndroid.path, '/wd/hub', 'remote Android servers without a path keep the historic /wd/hub default');
         assert.equal(local.config.port, 4723);
         assert.equal(local.platformEnv, 'android-web');
         assert.equal(local.resultsEnv, 'allure-results/android-web');

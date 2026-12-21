@@ -8,6 +8,7 @@ import {
     isExplicitRemoteServer as resolveIsExplicitRemoteServer,
     parseServerUrl,
     resolveAppiumServer,
+    LOCAL_SERVICE_BASE_PATH,
     resolveAppiumServiceArgs,
     resolveDefaultBasePath
 } from './test/config/server.provider';
@@ -46,6 +47,9 @@ export const createWdioConfig = ({ platform, capabilities }: CreateWdioConfigOpt
 
     const isExplicitRemoteServer = resolveIsExplicitRemoteServer();
     const appiumServiceArgs = resolveAppiumServiceArgs(platform);
+    // In local mode @wdio/appium-service starts Appium on base path "/" and sets that path on every
+    // capability, so a "/wd/hub" default would only be logged, never used.
+    const effectivePath = isExplicitRemoteServer ? parsedServer.path : LOCAL_SERVICE_BASE_PATH;
 
     process.env.PLATFORM = platform;
 
@@ -63,7 +67,7 @@ export const createWdioConfig = ({ platform, capabilities }: CreateWdioConfigOpt
     console.log(`>>> [INFO]: Resolved APPIUM_SERVER=${parsedServer.href}`);
     console.log(`>>> [INFO]: Appium host=${parsedServer.hostname}`);
     console.log(`>>> [INFO]: Appium port=${parsedServer.port}`);
-    console.log(`>>> [INFO]: Appium path=${parsedServer.path}`);
+    console.log(`>>> [INFO]: Appium path=${effectivePath}${isExplicitRemoteServer ? '' : ' (local @wdio/appium-service base path)'}`);
     console.log(`>>> [INFO]: Allure results dir=${allureResultsDir}`);
     console.log(`>>> [INFO]: Allure report dir=${allureReportDir}`);
     console.log(`>>> [INFO]: Error shots dir=${errorShotsDir}`);
@@ -73,7 +77,7 @@ export const createWdioConfig = ({ platform, capabilities }: CreateWdioConfigOpt
         tsConfigPath: './tsconfig.json',
         hostname: parsedServer.hostname,
         port: parsedServer.port,
-        path: parsedServer.path,
+        path: effectivePath,
         specs: ['./test/specs/**/*.ts'],
         maxInstances: 1,
         logLevel: 'info',
