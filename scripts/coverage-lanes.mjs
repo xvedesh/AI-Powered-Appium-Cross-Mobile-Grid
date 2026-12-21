@@ -22,8 +22,8 @@ export const LANES = [
     },
     {
         id: 'config',
-        label: 'Runtime config, capability and selector resolution (pure modules)',
-        match: (file) => /test\/config\//.test(file) || /test\/pageobjects\/pageVariant\.ts$/.test(file)
+        label: 'Runtime config, capability and selector resolution, pure test helpers',
+        match: (file) => /test\/config\//.test(file) || /test\/pageobjects\/pageVariant\.ts$/.test(file) || /test\/util\/pollUntil\.ts$/.test(file)
     },
     {
         id: 'benchmark',

@@ -60,16 +60,45 @@ test('regression: bounds numbers inside page-source XML do not turn a failure in
     assert.equal(result.failureCategory, 'unknown');
 });
 
+// Shape of the Android framework crash/ANR dialog (AppErrorDialog): title plus android:id/aerr_* buttons.
+const crashDialogXml = (title: string): string =>
+    `<hierarchy><android.widget.TextView text="${title}" resource-id="android:id/alertTitle"/>` +
+    '<android.widget.Button text="App info" resource-id="android:id/aerr_app_info"/>' +
+    '<android.widget.Button text="Close app" resource-id="android:id/aerr_close"/></hierarchy>';
+
 test('regression: an Android crash dialog in the page source wins over the element-not-found symptom', () => {
     const result = classify({
         testTitle: 'checkout [android-native]',
         errorMessage: "An element could not be located on the page using the given search parameters.",
-        xmlSource: '<hierarchy><android.widget.TextView text="My Demo App keeps stopping"/></hierarchy>'
+        xmlSource: crashDialogXml('My Demo App keeps stopping')
     });
 
     assert.equal(result.failureCategory, 'app_bug');
     assert.equal(result.likelyOwnership, 'app_team');
     assert.equal(result.isLikelyProductBug, true);
+});
+
+test('crash rule needs the system dialog structure: ordinary app copy like "has stopped" is not a crash', () => {
+    const result = classify({
+        testTitle: 'checkout [android-native]',
+        errorMessage: "An element could not be located on the page using the given search parameters.",
+        xmlSource: '<hierarchy><android.widget.TextView text="Timer has stopped" resource-id="com.example:id/statusTV"/></hierarchy>'
+    });
+
+    assert.equal(result.failureCategory, 'locator_issue');
+    assert.equal(result.likelyOwnership, 'qa_automation');
+});
+
+test('a System UI crash/ANR dialog is a device-health (environment) problem, not an app defect', () => {
+    const result = classify({
+        testTitle: 'checkout [android-native]',
+        errorMessage: "An element could not be located on the page using the given search parameters.",
+        xmlSource: crashDialogXml("System UI isn't responding")
+    });
+
+    assert.equal(result.failureCategory, 'environment_issue');
+    assert.equal(result.likelyOwnership, 'infra');
+    assert.equal(result.isLikelyProductBug, false);
 });
 
 // ---------------------------------------------------------------------------------------------

@@ -2,6 +2,7 @@ import allureReporter from '@wdio/allure-reporter';
 import { CHECKOUT_DATA } from '../data/checkout';
 import PageFactory from '../pageobjects/PageFactory';
 import { skipUnlessFlowSupported } from '../util/flowGuard';
+import { pollUntilEquals } from '../util/pollUntil';
 
 // Authored in the Task 1 audit; NOT executed in this session (no Android device/emulator).
 const platformLabel = process.env.PLATFORM ?? 'unknown-platform';
@@ -27,7 +28,7 @@ describe(`Interruption and Resume [${platformLabel}]`, () => {
             await expect(await PageFactory.home.isPageLoaded()).toBe(true);
             await catalogPage.scrollAndClickItemByTitle();
             await catalogPage.addCurrentItemToCart();
-            await expect(await cartPage.getCartBadgeCount()).toBe(1);
+            await expect(await pollUntilEquals(() => cartPage.getCartBadgeCount(), 1)).toBe(1);
         });
 
         await allureReporter.step(`App is sent to the background for ${BACKGROUND_SECONDS}s and resumes`, async () => {
@@ -35,7 +36,7 @@ describe(`Interruption and Resume [${platformLabel}]`, () => {
         });
 
         await allureReporter.step('Cart badge and cart contents survive the interruption', async () => {
-            await expect(await cartPage.getCartBadgeCount()).toBe(1);
+            await expect(await pollUntilEquals(() => cartPage.getCartBadgeCount(), 1)).toBe(1);
             await catalogPage.openCart();
             const lines = await cartPage.getCartLines();
             await expect(lines).toHaveLength(1);

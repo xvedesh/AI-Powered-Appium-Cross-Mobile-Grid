@@ -125,9 +125,26 @@ export const buildFallbackFailureAnalysis = (
         .toLowerCase();
     const xmlSource = (input.xmlSource ?? '').toLowerCase();
 
-    // XML is consulted only for an explicit system crash/ANR dialog (strongest evidence, checked
+    // XML is consulted only for the Android system crash/ANR dialog (strongest evidence, checked
     // first because a crashed app also produces "element not found" errors), never for bare numbers.
-    if (/keeps stopping|has stopped|isn't responding|isn&apos;t responding|application not responding/.test(xmlSource)) {
+    // The dialog is recognised by its framework button ids (android:id/aerr_*) plus its title text,
+    // so ordinary app copy such as "Timer has stopped" does not match. A System UI dialog is a
+    // device-health problem, not an app defect.
+    const isSystemCrashDialog =
+        /resource-id="android:id\/aerr_[a-z_]+"/.test(xmlSource) &&
+        /keeps stopping|has stopped|isn't responding|isn&apos;t responding/.test(xmlSource);
+    if (isSystemCrashDialog && /system ui (keeps stopping|has stopped|isn't responding|isn&apos;t responding)/.test(xmlSource)) {
+        return buildResult(
+            'environment_issue',
+            'The page source shows a System UI crash/ANR dialog: the device or emulator is unhealthy.',
+            ['The captured page source contains a System UI crash/ANR dialog.', reason],
+            ['Restart or wipe the emulator/device and re-run.', 'Check device memory and CPU load around the failure.'],
+            'infra',
+            0.7,
+            { isLikelyAutomationIssue: false, isLikelyProductBug: false }
+        );
+    }
+    if (isSystemCrashDialog) {
         return buildResult(
             'app_bug',
             'The page source shows a system crash or ANR dialog for the app under test.',

@@ -1,6 +1,8 @@
 import allureReporter from '@wdio/allure-reporter';
+import { CHECKOUT_VALIDATION, PURCHASE_FLOW } from '../config/constants';
 import PageFactory from '../pageobjects/PageFactory';
 import { skipUnlessFlowSupported } from '../util/flowGuard';
+import { pollUntil } from '../util/pollUntil';
 
 // Authored in the Task 1 audit; NOT executed in this session (no Android device/emulator).
 const platformLabel = process.env.PLATFORM ?? 'unknown-platform';
@@ -40,6 +42,8 @@ describe(`Checkout Shipping Validation [${platformLabel}]`, () => {
         });
 
         await allureReporter.step('No errors are shown before submitting', async () => {
+            // Wait for the form itself first, otherwise "no errors" would also hold on the cart screen.
+            await $(PURCHASE_FLOW.SHIPPING_FULL_NAME.android).waitForDisplayed({ timeout: 10000 });
             await expect(await catalogPage.getVisibleShippingErrors()).toEqual([]);
         });
 
@@ -48,7 +52,9 @@ describe(`Checkout Shipping Validation [${platformLabel}]`, () => {
         });
 
         await allureReporter.step('Every required field shows its validation error', async () => {
-            await expect(await catalogPage.getVisibleShippingErrors()).toEqual([
+            const requiredCount = CHECKOUT_VALIDATION.REQUIRED_FIELD_ERRORS.android.length;
+            const visible = await pollUntil(() => catalogPage.getVisibleShippingErrors(), (errors) => errors.length === requiredCount);
+            await expect(visible).toEqual([
                 'fullName',
                 'addressLine1',
                 'city',
@@ -58,8 +64,8 @@ describe(`Checkout Shipping Validation [${platformLabel}]`, () => {
         });
 
         await allureReporter.step('User stays on the shipping form (payment screen not reached)', async () => {
-            await expect($('id=com.saucelabs.mydemoapp.android:id/fullNameET')).toBeDisplayed();
-            await expect($('id=com.saucelabs.mydemoapp.android:id/cardNumberET')).not.toBeDisplayed();
+            await expect($(PURCHASE_FLOW.SHIPPING_FULL_NAME.android)).toBeDisplayed();
+            await expect($(PURCHASE_FLOW.PAYMENT_CARD_NUMBER.android)).not.toBeDisplayed();
         });
     });
 });
