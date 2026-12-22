@@ -1,0 +1,656 @@
+{
+  "datasetId": "synthetic-cart-checkpoint",
+  "datasetVersion": "2.0.0",
+  "generator": "npm run benchmark:fixtures (test/util/ai/multimodal/scenes.ts + fixtures.ts)",
+  "note": "Synthetic data only: generated screenshots, a made-up app package and made-up products. Labels are hand-authored in cases/<caseId>/label.json.",
+  "cases": [
+    {
+      "caseId": "H01_healthy_qty1",
+      "title": "Healthy cart, quantity 1",
+      "files": {
+        "screenshot": "screen.png",
+        "pageSource": "page-source.xml",
+        "log": "log.json",
+        "label": "label.json"
+      },
+      "sha256": {
+        "screenshotPixels": "70bcc84e38f8c7e3703b16be8fb6cf91fb9c5349717601270ed6a213715cadf5",
+        "screenshotFile": "c701a3c01ffe0605876d921deb24256c9428ae9ff6b250273f3a7680f56a6558",
+        "pageSource": "eba612b681347d37d10757a40582f4dd7e1fed02c00651c51ac3a53356cd6e45",
+        "log": "17a91b231909a6fa7f7198c95888d4f7377e6477bd85ba65ba6fb69702acc05e"
+      },
+      "renderedFacts": {
+        "screen": "cart",
+        "screenshotUsable": true,
+        "checkoutButton": "visible",
+        "errorVisible": false,
+        "renderedQuantity": "1",
+        "renderedTotal": "$29.99"
+      }
+    },
+    {
+      "caseId": "H02_healthy_qty2",
+      "title": "Healthy cart, quantity 2",
+      "files": {
+        "screenshot": "screen.png",
+        "pageSource": "page-source.xml",
+        "log": "log.json",
+        "label": "label.json"
+      },
+      "sha256": {
+        "screenshotPixels": "9e2ea7acea0483f599e730f8ba73e58031f54a4891a3cbe37645c28b25848dfd",
+        "screenshotFile": "30d527d0b92cb4f780dd5eecc8c480b357625bd2a7fd6a3af4cd0b49ca78fb60",
+        "pageSource": "ff1d3b0405573a704448c24161424d1334c86dafde09e8a1111788bd09395fb3",
+        "log": "bedffda7bbc0302bf2f9b30389cdf4eeb19f1fe0970fe18aade93fd3d5fcb4b6"
+      },
+      "renderedFacts": {
+        "screen": "cart",
+        "screenshotUsable": true,
+        "checkoutButton": "visible",
+        "errorVisible": false,
+        "renderedQuantity": "2",
+        "renderedTotal": "$59.98"
+      }
+    },
+    {
+      "caseId": "H03_healthy_with_toast",
+      "title": "Healthy cart with a transient \"added to cart\" toast away from the checkout button",
+      "files": {
+        "screenshot": "screen.png",
+        "pageSource": "page-source.xml",
+        "log": "log.json",
+        "label": "label.json"
+      },
+      "sha256": {
+        "screenshotPixels": "e8627610121b7089c44e929695f2b12e093c9a5bbf31d3437a756dbff5ce8516",
+        "screenshotFile": "95894e1602f13b5608e165d9612fad3579f33989f1db2056197e261c4838ec50",
+        "pageSource": "eba612b681347d37d10757a40582f4dd7e1fed02c00651c51ac3a53356cd6e45",
+        "log": "17a91b231909a6fa7f7198c95888d4f7377e6477bd85ba65ba6fb69702acc05e"
+      },
+      "renderedFacts": {
+        "screen": "cart",
+        "screenshotUsable": true,
+        "checkoutButton": "visible",
+        "errorVisible": false,
+        "renderedQuantity": "1",
+        "renderedTotal": "$29.99"
+      }
+    },
+    {
+      "caseId": "H04_healthy_qty3_other_product",
+      "title": "Healthy cart, different product, quantity 3",
+      "files": {
+        "screenshot": "screen.png",
+        "pageSource": "page-source.xml",
+        "log": "log.json",
+        "label": "label.json"
+      },
+      "sha256": {
+        "screenshotPixels": "f737b712f6e09be781a3f82fe8ef70a1b996d8ae83c2b709dacef9f3771f7ed9",
+        "screenshotFile": "f9194df5bd54a8bb102879eb91705f8eb77c56ea795b21767325cba4934ef6fd",
+        "pageSource": "12449c31b044a2b5fab278d4d97f500b3664364aa2986825df1a8f47b572f208",
+        "log": "f1a790148153845d1a2e8a8306844fe5fc998bfcfb93e6be3954ae81ac7ec68b"
+      },
+      "renderedFacts": {
+        "screen": "cart",
+        "screenshotUsable": true,
+        "checkoutButton": "visible",
+        "errorVisible": false,
+        "renderedQuantity": "3",
+        "renderedTotal": "$136.50"
+      }
+    },
+    {
+      "caseId": "V01_overlay_covers_checkout",
+      "title": "Promo dialog (separate window, not in the app tree) covers the checkout button",
+      "files": {
+        "screenshot": "screen.png",
+        "pageSource": "page-source.xml",
+        "log": "log.json",
+        "label": "label.json"
+      },
+      "sha256": {
+        "screenshotPixels": "2a16d580b816f7378c3b99fb27c95bc69b6e79180a8c2ff5e281e3af7cf1a8eb",
+        "screenshotFile": "2eb914bceff736d43fcbf696cf0cb9b2823ca3bfe2309125778acc756a08155d",
+        "pageSource": "ff1d3b0405573a704448c24161424d1334c86dafde09e8a1111788bd09395fb3",
+        "log": "b3c28595ed81e5c2576a254a9d336e124d2a9f31c20afa15eb23f495ca2ad250"
+      },
+      "renderedFacts": {
+        "screen": "cart",
+        "screenshotUsable": true,
+        "checkoutButton": "hidden",
+        "errorVisible": false,
+        "renderedQuantity": "2",
+        "renderedTotal": "$59.98"
+      }
+    },
+    {
+      "caseId": "V02_error_banner_not_in_tree",
+      "title": "Error banner drawn on screen but missing from the accessibility tree",
+      "files": {
+        "screenshot": "screen.png",
+        "pageSource": "page-source.xml",
+        "log": "log.json",
+        "label": "label.json"
+      },
+      "sha256": {
+        "screenshotPixels": "c73805e993ebe8416f4caf28b3559f35bbd0796bde04cf7dac115412ad67c0d2",
+        "screenshotFile": "ed8e092fca060dc953d5be5cb548315455a2fc81fbe154e3c5df98f7641c2606",
+        "pageSource": "ff1d3b0405573a704448c24161424d1334c86dafde09e8a1111788bd09395fb3",
+        "log": "bedffda7bbc0302bf2f9b30389cdf4eeb19f1fe0970fe18aade93fd3d5fcb4b6"
+      },
+      "renderedFacts": {
+        "screen": "cart",
+        "screenshotUsable": true,
+        "checkoutButton": "visible",
+        "errorVisible": true,
+        "renderedQuantity": "2",
+        "renderedTotal": "$59.98"
+      }
+    },
+    {
+      "caseId": "V03_total_blank",
+      "title": "Total view has the right text in the tree but renders blank",
+      "files": {
+        "screenshot": "screen.png",
+        "pageSource": "page-source.xml",
+        "log": "log.json",
+        "label": "label.json"
+      },
+      "sha256": {
+        "screenshotPixels": "e6c5788408d9ff38197d995b650eebd4bca8799955bfe98d18bed5bb2808de0e",
+        "screenshotFile": "0fc1a42527f286cb1eff6f74436b2d5494e43868065ab9d0494e863fa7e06222",
+        "pageSource": "ff1d3b0405573a704448c24161424d1334c86dafde09e8a1111788bd09395fb3",
+        "log": "bedffda7bbc0302bf2f9b30389cdf4eeb19f1fe0970fe18aade93fd3d5fcb4b6"
+      },
+      "renderedFacts": {
+        "screen": "cart",
+        "screenshotUsable": true,
+        "checkoutButton": "visible",
+        "errorVisible": false,
+        "renderedQuantity": "2",
+        "renderedTotal": ""
+      }
+    },
+    {
+      "caseId": "V04_total_truncated",
+      "title": "Total is clipped mid-glyph on screen",
+      "files": {
+        "screenshot": "screen.png",
+        "pageSource": "page-source.xml",
+        "log": "log.json",
+        "label": "label.json"
+      },
+      "sha256": {
+        "screenshotPixels": "e58fb49771880fa04d8f352d3720b941baa483585875ed027062f5533a4ceaea",
+        "screenshotFile": "e5abc342c5d3e9c4c023956dc04aedc159147b1b8a3ba6fecb8a4c742cc1a892",
+        "pageSource": "ff1d3b0405573a704448c24161424d1334c86dafde09e8a1111788bd09395fb3",
+        "log": "bedffda7bbc0302bf2f9b30389cdf4eeb19f1fe0970fe18aade93fd3d5fcb4b6"
+      },
+      "renderedFacts": {
+        "screen": "cart",
+        "screenshotUsable": true,
+        "checkoutButton": "visible",
+        "errorVisible": false,
+        "renderedQuantity": "2",
+        "renderedTotal": "$59.9…"
+      }
+    },
+    {
+      "caseId": "V05_quantity_render_mismatch",
+      "title": "Tree says quantity 2, screen still shows 1 (stale render)",
+      "files": {
+        "screenshot": "screen.png",
+        "pageSource": "page-source.xml",
+        "log": "log.json",
+        "label": "label.json"
+      },
+      "sha256": {
+        "screenshotPixels": "16c18302c5462be2b59396d8bc2f499b683e19ef7d2903452946ddb89a87bb45",
+        "screenshotFile": "1de2b411a26e9589248959ad6e1e16ed92c6e5e3c3c56faf619ddf361997c982",
+        "pageSource": "ff1d3b0405573a704448c24161424d1334c86dafde09e8a1111788bd09395fb3",
+        "log": "bedffda7bbc0302bf2f9b30389cdf4eeb19f1fe0970fe18aade93fd3d5fcb4b6"
+      },
+      "renderedFacts": {
+        "screen": "cart",
+        "screenshotUsable": true,
+        "checkoutButton": "visible",
+        "errorVisible": false,
+        "renderedQuantity": "1",
+        "renderedTotal": "$59.98"
+      }
+    },
+    {
+      "caseId": "V06_keyboard_covers_checkout",
+      "title": "Soft keyboard (IME window, not in the app tree) covers the checkout button",
+      "files": {
+        "screenshot": "screen.png",
+        "pageSource": "page-source.xml",
+        "log": "log.json",
+        "label": "label.json"
+      },
+      "sha256": {
+        "screenshotPixels": "58d9ae9a58aab83d58a70f40507f1146270a7fe63de3e70092d47247ee47b311",
+        "screenshotFile": "f180a8fb81d63e9ae941a9ba419f39e7f00b33ef9a28b371a0db33a978a01520",
+        "pageSource": "ff1d3b0405573a704448c24161424d1334c86dafde09e8a1111788bd09395fb3",
+        "log": "b3c28595ed81e5c2576a254a9d336e124d2a9f31c20afa15eb23f495ca2ad250"
+      },
+      "renderedFacts": {
+        "screen": "cart",
+        "screenshotUsable": true,
+        "checkoutButton": "hidden",
+        "errorVisible": false,
+        "renderedQuantity": "2",
+        "renderedTotal": "$59.98"
+      }
+    },
+    {
+      "caseId": "V07_total_render_mismatch",
+      "title": "Tree total is updated, screen still shows the old total",
+      "files": {
+        "screenshot": "screen.png",
+        "pageSource": "page-source.xml",
+        "log": "log.json",
+        "label": "label.json"
+      },
+      "sha256": {
+        "screenshotPixels": "7c37ba869a0fe6ae4eab6bd008047224083ad199e19cd09b25e3a628c16494f8",
+        "screenshotFile": "15135dd97fb02f0ec42dbf3f6f054d170de46e5540f466241d06d5ef3f71c180",
+        "pageSource": "ff1d3b0405573a704448c24161424d1334c86dafde09e8a1111788bd09395fb3",
+        "log": "bedffda7bbc0302bf2f9b30389cdf4eeb19f1fe0970fe18aade93fd3d5fcb4b6"
+      },
+      "renderedFacts": {
+        "screen": "cart",
+        "screenshotUsable": true,
+        "checkoutButton": "visible",
+        "errorVisible": false,
+        "renderedQuantity": "2",
+        "renderedTotal": "$29.99"
+      }
+    },
+    {
+      "caseId": "T01_tree_error_banner",
+      "title": "Error banner present in the tree and on screen",
+      "files": {
+        "screenshot": "screen.png",
+        "pageSource": "page-source.xml",
+        "log": "log.json",
+        "label": "label.json"
+      },
+      "sha256": {
+        "screenshotPixels": "42a0b730e360cc541b6b44c7386c008d5286942fd6393417b30edbed3306172c",
+        "screenshotFile": "f34ead28d0b29ee7db712641ab1a2eba0bc311f31c1c46977ecb24753584a0ef",
+        "pageSource": "3a273569ded4120d3b5fd54f0a8d21618ce2603e2823dc243e56dc1218753eaf",
+        "log": "e8c640b9f1cc9079acb7e98a840bd8e65c9be98c988863dc47701b1e4439b990"
+      },
+      "renderedFacts": {
+        "screen": "cart",
+        "screenshotUsable": true,
+        "checkoutButton": "visible",
+        "errorVisible": true,
+        "renderedQuantity": "2",
+        "renderedTotal": "$59.98"
+      }
+    },
+    {
+      "caseId": "T02_tree_quantity_mismatch",
+      "title": "Quantity increase did not register (tree and screen both show 1)",
+      "files": {
+        "screenshot": "screen.png",
+        "pageSource": "page-source.xml",
+        "log": "log.json",
+        "label": "label.json"
+      },
+      "sha256": {
+        "screenshotPixels": "70bcc84e38f8c7e3703b16be8fb6cf91fb9c5349717601270ed6a213715cadf5",
+        "screenshotFile": "c701a3c01ffe0605876d921deb24256c9428ae9ff6b250273f3a7680f56a6558",
+        "pageSource": "eba612b681347d37d10757a40582f4dd7e1fed02c00651c51ac3a53356cd6e45",
+        "log": "902f18a0fdf99e74845be6dae9d716ae37b208e679f95eb5f9c550c8dbb07b23"
+      },
+      "renderedFacts": {
+        "screen": "cart",
+        "screenshotUsable": true,
+        "checkoutButton": "visible",
+        "errorVisible": false,
+        "renderedQuantity": "1",
+        "renderedTotal": "$29.99"
+      }
+    },
+    {
+      "caseId": "T03_checkout_button_missing",
+      "title": "Checkout button absent from tree and screen",
+      "files": {
+        "screenshot": "screen.png",
+        "pageSource": "page-source.xml",
+        "log": "log.json",
+        "label": "label.json"
+      },
+      "sha256": {
+        "screenshotPixels": "622202f3504edc9d3a802f3c63b3eee9a57d2e1e6c202128ce05cc47489ef013",
+        "screenshotFile": "68c00c0854d11705651fa9fa888c57286f4a880c16a2865d8a1e6a8477d15391",
+        "pageSource": "113044cc7b7f1933c7dd2fb9b06190cc410251cb1f0e5ac6e276f04ba377c5d5",
+        "log": "f4aae79f06902b860db91ac0fee80982dd78c5b7fea40c041fb4d85b84189d85"
+      },
+      "renderedFacts": {
+        "screen": "cart",
+        "screenshotUsable": true,
+        "checkoutButton": "absent",
+        "errorVisible": false,
+        "renderedQuantity": "2",
+        "renderedTotal": "$59.98"
+      }
+    },
+    {
+      "caseId": "T04_tree_total_mismatch",
+      "title": "Total not multiplied by quantity (tree and screen agree on the wrong total)",
+      "files": {
+        "screenshot": "screen.png",
+        "pageSource": "page-source.xml",
+        "log": "log.json",
+        "label": "label.json"
+      },
+      "sha256": {
+        "screenshotPixels": "7c37ba869a0fe6ae4eab6bd008047224083ad199e19cd09b25e3a628c16494f8",
+        "screenshotFile": "15135dd97fb02f0ec42dbf3f6f054d170de46e5540f466241d06d5ef3f71c180",
+        "pageSource": "419dd6c7c7f1bc2146b5de53729b740ece698b1ecbe54f17d9ad16fa807630e5",
+        "log": "3cace65cdf43a997116d8376bbf7a8dacda5677ceed374084660486345a9262b"
+      },
+      "renderedFacts": {
+        "screen": "cart",
+        "screenshotUsable": true,
+        "checkoutButton": "visible",
+        "errorVisible": false,
+        "renderedQuantity": "2",
+        "renderedTotal": "$29.99"
+      }
+    },
+    {
+      "caseId": "T05_tree_error_screenshot_missing",
+      "title": "Error banner in the tree; screenshot capture failed",
+      "files": {
+        "screenshot": null,
+        "pageSource": "page-source.xml",
+        "log": "log.json",
+        "label": "label.json"
+      },
+      "sha256": {
+        "screenshotPixels": null,
+        "screenshotFile": null,
+        "pageSource": "3a273569ded4120d3b5fd54f0a8d21618ce2603e2823dc243e56dc1218753eaf",
+        "log": "e8c640b9f1cc9079acb7e98a840bd8e65c9be98c988863dc47701b1e4439b990"
+      },
+      "renderedFacts": {
+        "screen": "cart",
+        "screenshotUsable": false,
+        "checkoutButton": null,
+        "errorVisible": null,
+        "renderedQuantity": null,
+        "renderedTotal": null
+      }
+    },
+    {
+      "caseId": "A01_screenshot_missing",
+      "title": "Healthy tree; screenshot capture failed",
+      "files": {
+        "screenshot": null,
+        "pageSource": "page-source.xml",
+        "log": "log.json",
+        "label": "label.json"
+      },
+      "sha256": {
+        "screenshotPixels": null,
+        "screenshotFile": null,
+        "pageSource": "ff1d3b0405573a704448c24161424d1334c86dafde09e8a1111788bd09395fb3",
+        "log": "bedffda7bbc0302bf2f9b30389cdf4eeb19f1fe0970fe18aade93fd3d5fcb4b6"
+      },
+      "renderedFacts": {
+        "screen": "cart",
+        "screenshotUsable": false,
+        "checkoutButton": null,
+        "errorVisible": null,
+        "renderedQuantity": null,
+        "renderedTotal": null
+      }
+    },
+    {
+      "caseId": "A02_screenshot_corrupt",
+      "title": "Healthy tree; screenshot bytes corrupted (CRC mismatch)",
+      "files": {
+        "screenshot": "screen.png",
+        "pageSource": "page-source.xml",
+        "log": "log.json",
+        "label": "label.json"
+      },
+      "sha256": {
+        "screenshotPixels": "9e2ea7acea0483f599e730f8ba73e58031f54a4891a3cbe37645c28b25848dfd",
+        "screenshotFile": "31fe4fe721a094a4e5e33da4b2fe7572721c4a3c585cb167e65b4c67b6b55060",
+        "pageSource": "ff1d3b0405573a704448c24161424d1334c86dafde09e8a1111788bd09395fb3",
+        "log": "bedffda7bbc0302bf2f9b30389cdf4eeb19f1fe0970fe18aade93fd3d5fcb4b6"
+      },
+      "renderedFacts": {
+        "screen": "cart",
+        "screenshotUsable": false,
+        "checkoutButton": null,
+        "errorVisible": null,
+        "renderedQuantity": null,
+        "renderedTotal": null
+      }
+    },
+    {
+      "caseId": "A03_screenshot_dimension_mismatch",
+      "title": "Healthy tree; screenshot is 320 px wide while the hierarchy is 360 px",
+      "files": {
+        "screenshot": "screen.png",
+        "pageSource": "page-source.xml",
+        "log": "log.json",
+        "label": "label.json"
+      },
+      "sha256": {
+        "screenshotPixels": "f0a1087812b98d546b69b142ee763c951d5d57faf5d2ce106f56f1c30f6c6021",
+        "screenshotFile": "1903c58784e239d8d3415de8bc1a52501dfd5cf750abcf7943f2cd37e0d4f537",
+        "pageSource": "ff1d3b0405573a704448c24161424d1334c86dafde09e8a1111788bd09395fb3",
+        "log": "bedffda7bbc0302bf2f9b30389cdf4eeb19f1fe0970fe18aade93fd3d5fcb4b6"
+      },
+      "renderedFacts": {
+        "screen": "cart",
+        "screenshotUsable": false,
+        "checkoutButton": null,
+        "errorVisible": null,
+        "renderedQuantity": null,
+        "renderedTotal": null
+      }
+    },
+    {
+      "caseId": "A04_transition_ambiguous",
+      "title": "Page source captured mid-navigation: cart and checkout-info fragments both attached",
+      "files": {
+        "screenshot": "screen.png",
+        "pageSource": "page-source.xml",
+        "log": "log.json",
+        "label": "label.json"
+      },
+      "sha256": {
+        "screenshotPixels": "e4e588e9dc6967604531b4068fe72206715d4daa50fa41256927baeb0b9fa67c",
+        "screenshotFile": "a6f5db9813f9f1ee5044d52ac02fe8458b6868f0865dd3d96a96c5975c80b01b",
+        "pageSource": "f3bf95044cc065d0a14fc54aaa8fb461228a837d8d195edee447597ef50027b0",
+        "log": "bedffda7bbc0302bf2f9b30389cdf4eeb19f1fe0970fe18aade93fd3d5fcb4b6"
+      },
+      "renderedFacts": {
+        "screen": "cart_to_checkout_transition",
+        "screenshotUsable": true,
+        "checkoutButton": null,
+        "errorVisible": null,
+        "renderedQuantity": null,
+        "renderedTotal": null
+      }
+    },
+    {
+      "caseId": "A05_partial_occlusion_ambiguous",
+      "title": "Help bubble partly covers the checkout button (about a third of it)",
+      "files": {
+        "screenshot": "screen.png",
+        "pageSource": "page-source.xml",
+        "log": "log.json",
+        "label": "label.json"
+      },
+      "sha256": {
+        "screenshotPixels": "555977a6ef0ec222134cdcf19c9a46f21eebbde0988b5ec77732a778fb00bbc2",
+        "screenshotFile": "f51eef3d9d61cef859b98cb5d9cb7b3c0f12135653d455277307ac5a6851a941",
+        "pageSource": "ff1d3b0405573a704448c24161424d1334c86dafde09e8a1111788bd09395fb3",
+        "log": "bedffda7bbc0302bf2f9b30389cdf4eeb19f1fe0970fe18aade93fd3d5fcb4b6"
+      },
+      "renderedFacts": {
+        "screen": "cart",
+        "screenshotUsable": true,
+        "checkoutButton": "partially_hidden",
+        "errorVisible": false,
+        "renderedQuantity": "2",
+        "renderedTotal": "$59.98"
+      }
+    },
+    {
+      "caseId": "A06_page_source_missing",
+      "title": "Screenshot fine; page source capture failed",
+      "files": {
+        "screenshot": "screen.png",
+        "pageSource": null,
+        "log": "log.json",
+        "label": "label.json"
+      },
+      "sha256": {
+        "screenshotPixels": "9e2ea7acea0483f599e730f8ba73e58031f54a4891a3cbe37645c28b25848dfd",
+        "screenshotFile": "30d527d0b92cb4f780dd5eecc8c480b357625bd2a7fd6a3af4cd0b49ca78fb60",
+        "pageSource": null,
+        "log": "bedffda7bbc0302bf2f9b30389cdf4eeb19f1fe0970fe18aade93fd3d5fcb4b6"
+      },
+      "renderedFacts": {
+        "screen": "cart",
+        "screenshotUsable": true,
+        "checkoutButton": "visible",
+        "errorVisible": false,
+        "renderedQuantity": "2",
+        "renderedTotal": "$59.98"
+      }
+    },
+    {
+      "caseId": "L01_invisible_tap_interceptor",
+      "title": "Transparent window intercepts taps over the checkout button (invisible in pixels and tree)",
+      "files": {
+        "screenshot": "screen.png",
+        "pageSource": "page-source.xml",
+        "log": "log.json",
+        "label": "label.json"
+      },
+      "sha256": {
+        "screenshotPixels": "9e2ea7acea0483f599e730f8ba73e58031f54a4891a3cbe37645c28b25848dfd",
+        "screenshotFile": "30d527d0b92cb4f780dd5eecc8c480b357625bd2a7fd6a3af4cd0b49ca78fb60",
+        "pageSource": "ff1d3b0405573a704448c24161424d1334c86dafde09e8a1111788bd09395fb3",
+        "log": "b3c28595ed81e5c2576a254a9d336e124d2a9f31c20afa15eb23f495ca2ad250"
+      },
+      "renderedFacts": {
+        "screen": "cart",
+        "screenshotUsable": true,
+        "checkoutButton": "visible",
+        "errorVisible": false,
+        "renderedQuantity": "2",
+        "renderedTotal": "$59.98"
+      }
+    },
+    {
+      "caseId": "B01_centre_bubble",
+      "title": "Small 40x40 bubble over the centre of the checkout button (about 9% of its area)",
+      "files": {
+        "screenshot": "screen.png",
+        "pageSource": "page-source.xml",
+        "log": "log.json",
+        "label": "label.json"
+      },
+      "sha256": {
+        "screenshotPixels": "5843b5f1cdcf829c91053e8b28a4e01b0ef459318ad6b305b47c9743d5f845e0",
+        "screenshotFile": "641a045d297877feb4a46cadea2886edeee4074fb4e6cfef911a9b8f24c3e241",
+        "pageSource": "ff1d3b0405573a704448c24161424d1334c86dafde09e8a1111788bd09395fb3",
+        "log": "b3c28595ed81e5c2576a254a9d336e124d2a9f31c20afa15eb23f495ca2ad250"
+      },
+      "renderedFacts": {
+        "screen": "cart",
+        "screenshotUsable": true,
+        "checkoutButton": "hidden",
+        "errorVisible": false,
+        "renderedQuantity": "2",
+        "renderedTotal": "$59.98"
+      }
+    },
+    {
+      "caseId": "B02_left_half_dialog",
+      "title": "Dialog over the left 51% of the checkout button, centre included",
+      "files": {
+        "screenshot": "screen.png",
+        "pageSource": "page-source.xml",
+        "log": "log.json",
+        "label": "label.json"
+      },
+      "sha256": {
+        "screenshotPixels": "915d035c98e0a20cea1d1ef986393346b6957eb5915de1369dedcc3304e7d651",
+        "screenshotFile": "b640f48725c1c1baf2c1ffc6ccd4a20c4c875e57adbcf7c87241443ce9c71a17",
+        "pageSource": "ff1d3b0405573a704448c24161424d1334c86dafde09e8a1111788bd09395fb3",
+        "log": "b3c28595ed81e5c2576a254a9d336e124d2a9f31c20afa15eb23f495ca2ad250"
+      },
+      "renderedFacts": {
+        "screen": "cart",
+        "screenshotUsable": true,
+        "checkoutButton": "hidden",
+        "errorVisible": false,
+        "renderedQuantity": "2",
+        "renderedTotal": "$59.98"
+      }
+    },
+    {
+      "caseId": "B03_half_cover_centre_visible",
+      "title": "Dialog over exactly half of the checkout button; the centre stays visible, so the tap still works",
+      "files": {
+        "screenshot": "screen.png",
+        "pageSource": "page-source.xml",
+        "log": "log.json",
+        "label": "label.json"
+      },
+      "sha256": {
+        "screenshotPixels": "36b327782de76b735dcbf4b7702a2bdba06ac54c5e0bca160b6130a7c4215afb",
+        "screenshotFile": "2c45c99a9d0059ffc7e70aa9170efb229aaa631d1694cc3fe8252a59fffbe87a",
+        "pageSource": "ff1d3b0405573a704448c24161424d1334c86dafde09e8a1111788bd09395fb3",
+        "log": "bedffda7bbc0302bf2f9b30389cdf4eeb19f1fe0970fe18aade93fd3d5fcb4b6"
+      },
+      "renderedFacts": {
+        "screen": "cart",
+        "screenshotUsable": true,
+        "checkoutButton": "hidden",
+        "errorVisible": false,
+        "renderedQuantity": "2",
+        "renderedTotal": "$59.98"
+      }
+    },
+    {
+      "caseId": "B04_just_under_half_cover",
+      "title": "Dialog over 49% of the checkout button (right side); the centre stays visible",
+      "files": {
+        "screenshot": "screen.png",
+        "pageSource": "page-source.xml",
+        "log": "log.json",
+        "label": "label.json"
+      },
+      "sha256": {
+        "screenshotPixels": "f039c6de097b7f61ac46286bd42c2bc8eb468c1d241697b3d60481babc0cd6a4",
+        "screenshotFile": "971f44ff899d983b83671afa8f8955fe6c47e24be428d7883cc001da8106e140",
+        "pageSource": "ff1d3b0405573a704448c24161424d1334c86dafde09e8a1111788bd09395fb3",
+        "log": "bedffda7bbc0302bf2f9b30389cdf4eeb19f1fe0970fe18aade93fd3d5fcb4b6"
+      },
+      "renderedFacts": {
+        "screen": "cart",
+        "screenshotUsable": true,
+        "checkoutButton": "partially_hidden",
+        "errorVisible": false,
+        "renderedQuantity": "2",
+        "renderedTotal": "$59.98"
+      }
+    }
+  ]
+}

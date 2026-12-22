@@ -1,0 +1,48 @@
+{
+  "seed": "visual-rule-removed",
+  "description": "Regression: the checkout-occlusion visual rule (V1_checkout_occlusion) is removed from the analyzer.",
+  "disabledRules": [
+    "V1_checkout_occlusion"
+  ],
+  "labelOverrides": {},
+  "expectedGateFailure": {
+    "checks": [
+      {
+        "id": "G3_multimodal_min_accuracy",
+        "cases": [
+          "V01_overlay_covers_checkout",
+          "V06_keyboard_covers_checkout",
+          "A05_partial_occlusion_ambiguous",
+          "L01_invisible_tap_interceptor",
+          "B01_centre_bubble",
+          "B02_left_half_dialog",
+          "B03_half_cover_centre_visible",
+          "B04_just_under_half_cover"
+        ]
+      },
+      {
+        "id": "G5_visual_defects_detected",
+        "cases": [
+          "V01_overlay_covers_checkout",
+          "V06_keyboard_covers_checkout",
+          "B01_centre_bubble",
+          "B02_left_half_dialog",
+          "B03_half_cover_centre_visible"
+        ]
+      },
+      {
+        "id": "G7_abstain_and_fallback",
+        "cases": [
+          "A05_partial_occlusion_ambiguous",
+          "B04_just_under_half_cover"
+        ]
+      },
+      {
+        "id": "G9_false_pass_only_known_limitations",
+        "cases": [
+          "B03_half_cover_centre_visible"
+        ]
+      }
+    ]
+  }
+}

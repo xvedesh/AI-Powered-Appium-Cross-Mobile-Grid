@@ -1,4 +1,5 @@
 import { ENV } from '../config/env.provider';
+import { MDA_ANDROID_PACKAGE } from '../config/constants';
 
 class DataManager {
     /**
@@ -10,8 +11,9 @@ class DataManager {
         
         // Здесь в будущем будет вызов axios или fetch
         // await axios.delete(`${ENV.baseUrl}/api/users/${userId}`);
-        
-        console.log(`[CLEANUP]: Success.`);
+        // Audit note: the demo apps have no user-management backend, so nothing is deleted.
+        // The baseline logged "Success" here, which reported a cleanup that never happened.
+        console.log(`[CLEANUP]: Skipped for ${userId}: no backend cleanup API is implemented.`);
     }
 
     /**
@@ -20,8 +22,9 @@ class DataManager {
     /**
      * Сброс состояния приложения (Clear Cache/Data)
      */
-    async resetApp() {
-        const appId = 'io.appium.android.apis';
+    async resetApp(appId = process.env.ANDROID_APP_PACKAGE ?? MDA_ANDROID_PACKAGE) {
+        // Audit note: the baseline hard-coded 'io.appium.android.apis' (Appium ApiDemos), not the
+        // app under test. Unused by specs; specs reset state via PageFactory.cart.resetAppState().
         
         try {
             if (driver.isAndroid) {

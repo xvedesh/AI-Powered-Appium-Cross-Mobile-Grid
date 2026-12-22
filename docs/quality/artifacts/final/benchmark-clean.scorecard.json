@@ -1,0 +1,1219 @@
+{
+  "schema": "multimodal-checkpoint-benchmark/v2",
+  "note": "Compact excerpt of reports/multimodal-benchmark*/results.json (evidence blocks, summaries and triage omitted to keep the checked-in copy small). Local run, synthetic fixtures. Demo results on a hand-designed synthetic case set, not estimates for real screens; no confidence intervals. \"ceiling\" = the most any analyzer reading only that mode's input could get right, because cases with byte-identical input must get the same answer.",
+  "dataset": {
+    "id": "synthetic-cart-checkpoint",
+    "version": "2.0.0",
+    "labelVersion": 2,
+    "fixtureRoot": "test/fixtures/multimodal-benchmark",
+    "cases": 27
+  },
+  "seed": null,
+  "provenance": {
+    "run": "local",
+    "data": "synthetic fixtures: generated screenshots and page sources, hand-authored labels; demo results on a hand-designed case set",
+    "treeModality": "deterministic rules over the page source and the checkpoint log (expected values and the reported step error)",
+    "screenshotModality": "deterministic visual-signal extractor (pixel colours and synthetic 5x7 font reading); not a vision model",
+    "existingAnalyzer": "the repository FailureAnalysisAgent already sends the screenshot and error/stack to an LLM; it is not evaluated here. Its rule-based fallback classifier is reused on the step error",
+    "integration": "offline only; analyzeCheckpoint is not wired into the WDIO hooks or postRunAIAnalyzer",
+    "visionLlm": "not run - opt-in vision-LLM adapter; awaiting owner approval for model spend",
+    "device": "none; no Appium session",
+    "deterministicOutcome": "labelled synthetic stand-in; on a device the deterministic Appium/app assertion decides checkout success"
+  },
+  "decisionRule": "Diagnostic only. The deterministic Appium/app result decides checkout success.",
+  "analyzerModules": [
+    "analyzer",
+    "canvas",
+    "failureAnalysis.utils",
+    "layout",
+    "pageSource",
+    "png",
+    "visualSignals"
+  ],
+  "gate": {
+    "version": "2.0.0",
+    "passed": true,
+    "checks": [
+      {
+        "id": "G0_fixture_determinism",
+        "description": "Committed fixtures equal a fresh regeneration from the versioned scene specs",
+        "passed": true,
+        "expected": "0 mismatches over 27 cases",
+        "actual": "0 mismatches",
+        "cases": []
+      },
+      {
+        "id": "G1_label_integrity",
+        "description": "Labels are internally consistent and agree with the rendered facts computed from the scene specs",
+        "passed": true,
+        "expected": "0 label issues",
+        "actual": "0 label issues",
+        "cases": []
+      },
+      {
+        "id": "G2_input_isolation",
+        "description": "Analyzer inputs carry only page source, screenshot and checkpoint log (no case id, no label fields), and the analyzer module graph reaches no label, scene or scoring module",
+        "passed": true,
+        "expected": "input keys = pageSourceXml,screenshotPng,log; log keys within checkpoint,expected,steps,stepError; analyzer graph excludes scenes,fixtures,labelIntegrity,scoring,gate,benchmark,report,cli",
+        "actual": "as expected (analyzer graph: 7 modules)",
+        "cases": []
+      },
+      {
+        "id": "G3_multimodal_min_accuracy",
+        "description": "tree_screenshot accuracy (verdict, defect and abstain reason) is at least 90.0%",
+        "passed": true,
+        "expected": ">= 90.0%",
+        "actual": "96.3% (26/27; information ceiling 27/27)",
+        "cases": [
+          "L01_invisible_tap_interceptor"
+        ]
+      },
+      {
+        "id": "G4_screenshot_never_costs_a_case",
+        "description": "Every case tree_only gets right, tree_screenshot also gets right",
+        "passed": true,
+        "expected": "0 cases right in tree_only and wrong in tree_screenshot",
+        "actual": "none lost",
+        "cases": []
+      },
+      {
+        "id": "G5_visual_defects_detected",
+        "description": "Every visually wrong case whose tree looks plausible is caught by tree_screenshot with the labelled defect",
+        "passed": true,
+        "expected": "10/10 detected",
+        "actual": "all detected",
+        "cases": []
+      },
+      {
+        "id": "G6_tree_defects_both_modes",
+        "description": "Defects visible in the tree are caught by both modes",
+        "passed": true,
+        "expected": "both modes correct on every tree_visible_defect case",
+        "actual": "all caught",
+        "cases": []
+      },
+      {
+        "id": "G7_abstain_and_fallback",
+        "description": "tree_screenshot abstains where the label says to, for the labelled reason, and marks every unusable screenshot with SCREENSHOT_UNAVAILABLE",
+        "passed": true,
+        "expected": "abstain with the labelled reason on abstain-labelled cases; fallback marker on unusable screenshots",
+        "actual": "as expected",
+        "cases": []
+      },
+      {
+        "id": "G8_known_outcome_mismatch",
+        "description": "The known outcome mismatch (deterministic checkout passes, screen is wrong) is present and detected only with the screenshot",
+        "passed": true,
+        "expected": "at least 1 labelled known outcome mismatch; deterministic passed; tree_only pass; tree_screenshot fail with the labelled defect",
+        "actual": "checked: V05_quantity_render_mismatch",
+        "cases": [
+          "V05_quantity_render_mismatch"
+        ]
+      },
+      {
+        "id": "G9_false_pass_only_known_limitations",
+        "description": "tree_screenshot never says pass on a failing case except documented known limitations",
+        "passed": true,
+        "expected": "false passes subset of known limitations [L01_invisible_tap_interceptor]",
+        "actual": "false passes: []",
+        "cases": []
+      },
+      {
+        "id": "G10_healthy_cases_pass",
+        "description": "No false alarm and no abstention on healthy cases, in either mode",
+        "passed": true,
+        "expected": "4 healthy cases x 2 modes all pass",
+        "actual": "all pass: H01_healthy_qty1, H02_healthy_qty2, H03_healthy_with_toast, H04_healthy_qty3_other_product",
+        "cases": []
+      }
+    ]
+  },
+  "seedComparison": null,
+  "metrics": {
+    "tree_only": {
+      "mode": "tree_only",
+      "n": 24,
+      "notApplicable": [
+        "A01_screenshot_missing",
+        "A02_screenshot_corrupt",
+        "A03_screenshot_dimension_mismatch"
+      ],
+      "correct": 11,
+      "accuracy": 0.4583,
+      "verdictCorrect": 16,
+      "verdictAccuracy": 0.6667,
+      "ceiling": {
+        "correct": 16,
+        "n": 24,
+        "sharedInputGroups": [
+          {
+            "cases": [
+              "H01_healthy_qty1",
+              "H03_healthy_with_toast"
+            ],
+            "expected": [
+              "pass",
+              "pass"
+            ],
+            "bestPossible": 2
+          },
+          {
+            "cases": [
+              "H02_healthy_qty2",
+              "V02_error_banner_not_in_tree",
+              "V03_total_blank",
+              "V04_total_truncated",
+              "V05_quantity_render_mismatch",
+              "V07_total_render_mismatch",
+              "A05_partial_occlusion_ambiguous",
+              "B03_half_cover_centre_visible",
+              "B04_just_under_half_cover"
+            ],
+            "expected": [
+              "pass",
+              "fail/error_banner_not_in_tree",
+              "fail/total_blank",
+              "fail/total_truncated",
+              "fail/quantity_render_mismatch",
+              "fail/total_render_mismatch",
+              "abstain/partial_occlusion_ambiguous",
+              "fail/checkout_button_occluded",
+              "abstain/partial_occlusion_ambiguous"
+            ],
+            "bestPossible": 2
+          },
+          {
+            "cases": [
+              "V01_overlay_covers_checkout",
+              "V06_keyboard_covers_checkout",
+              "L01_invisible_tap_interceptor",
+              "B01_centre_bubble",
+              "B02_left_half_dialog"
+            ],
+            "expected": [
+              "fail/checkout_button_occluded",
+              "fail/checkout_button_occluded",
+              "fail/checkout_tap_intercepted",
+              "fail/checkout_button_occluded",
+              "fail/checkout_button_occluded"
+            ],
+            "bestPossible": 4
+          },
+          {
+            "cases": [
+              "T01_tree_error_banner",
+              "T05_tree_error_screenshot_missing"
+            ],
+            "expected": [
+              "fail/tree_error_state",
+              "fail/tree_error_state"
+            ],
+            "bestPossible": 2
+          }
+        ]
+      },
+      "abstained": 2,
+      "abstentionRate": 0.0833,
+      "decided": 22,
+      "correctDecided": 9,
+      "selectiveAccuracy": 0.4091,
+      "falsePasses": 6,
+      "falsePassCases": [
+        "V02_error_banner_not_in_tree",
+        "V03_total_blank",
+        "V04_total_truncated",
+        "V05_quantity_render_mismatch",
+        "V07_total_render_mismatch",
+        "B03_half_cover_centre_visible"
+      ],
+      "byClass": {
+        "healthy": {
+          "n": 4,
+          "correct": 4
+        },
+        "visual_only_defect": {
+          "n": 10,
+          "correct": 0
+        },
+        "tree_visible_defect": {
+          "n": 5,
+          "correct": 5
+        },
+        "abstain_expected": {
+          "n": 4,
+          "correct": 2
+        },
+        "known_limitation": {
+          "n": 1,
+          "correct": 0
+        }
+      }
+    },
+    "tree_screenshot": {
+      "mode": "tree_screenshot",
+      "n": 27,
+      "notApplicable": [],
+      "correct": 26,
+      "accuracy": 0.963,
+      "verdictCorrect": 27,
+      "verdictAccuracy": 1,
+      "ceiling": {
+        "correct": 27,
+        "n": 27,
+        "sharedInputGroups": []
+      },
+      "abstained": 7,
+      "abstentionRate": 0.2593,
+      "decided": 20,
+      "correctDecided": 19,
+      "selectiveAccuracy": 0.95,
+      "falsePasses": 0,
+      "falsePassCases": [],
+      "byClass": {
+        "healthy": {
+          "n": 4,
+          "correct": 4
+        },
+        "visual_only_defect": {
+          "n": 10,
+          "correct": 10
+        },
+        "tree_visible_defect": {
+          "n": 5,
+          "correct": 5
+        },
+        "abstain_expected": {
+          "n": 7,
+          "correct": 7
+        },
+        "known_limitation": {
+          "n": 1,
+          "correct": 0
+        }
+      }
+    }
+  },
+  "outcomeDisagreements": [
+    {
+      "caseId": "V02_error_banner_not_in_tree",
+      "deterministic": "passed",
+      "treeOnly": "pass",
+      "treeScreenshot": "fail/error_banner_not_in_tree",
+      "known": false,
+      "note": "checkout result stands; the diagnostic finding goes to triage"
+    },
+    {
+      "caseId": "V03_total_blank",
+      "deterministic": "passed",
+      "treeOnly": "pass",
+      "treeScreenshot": "fail/total_blank",
+      "known": false,
+      "note": "checkout result stands; the diagnostic finding goes to triage"
+    },
+    {
+      "caseId": "V04_total_truncated",
+      "deterministic": "passed",
+      "treeOnly": "pass",
+      "treeScreenshot": "fail/total_truncated",
+      "known": false,
+      "note": "checkout result stands; the diagnostic finding goes to triage"
+    },
+    {
+      "caseId": "V05_quantity_render_mismatch",
+      "deterministic": "passed",
+      "treeOnly": "pass",
+      "treeScreenshot": "fail/quantity_render_mismatch",
+      "known": true,
+      "note": "The deterministic checkout checks pass (they read the tree text \"2\") while the user sees quantity 1. The deterministic result stands as the checkout outcome; the benchmark flags a rendering defect for triage."
+    },
+    {
+      "caseId": "V07_total_render_mismatch",
+      "deterministic": "passed",
+      "treeOnly": "pass",
+      "treeScreenshot": "fail/total_render_mismatch",
+      "known": false,
+      "note": "checkout result stands; the diagnostic finding goes to triage"
+    },
+    {
+      "caseId": "B03_half_cover_centre_visible",
+      "deterministic": "passed",
+      "treeOnly": "pass",
+      "treeScreenshot": "fail/checkout_button_occluded",
+      "known": false,
+      "note": "checkout result stands; the diagnostic finding goes to triage"
+    }
+  ],
+  "skippedLanes": [
+    {
+      "lane": "vision-LLM adapter",
+      "status": "not run - opt-in vision-LLM adapter; awaiting owner approval for model spend"
+    },
+    {
+      "lane": "live Appium baseline + demo regression (android-native, ios-native)",
+      "status": "blocked - no emulator, simulator or device on this host"
+    }
+  ],
+  "limitations": [
+    "The visual extractor relies on the synthetic layout contract (known colours, positions and font). It does not generalise to real device screenshots.",
+    "n=27 hand-designed synthetic cases built to probe specific failure modes. These are demo results, not estimates for real screens. Many cases share byte-identical tree input, so tree_only cannot exceed its information ceiling (16/24); most of the gap between the modes is built into the case mix.",
+    "Boundary cases B01-B04 were added after review and rule V1 was then aligned with the labelling guideline, so they are not held-out evidence.",
+    "L01_invisible_tap_interceptor: a transparent window is neither in the tree nor in the pixels. Both modes only report an unexplained step failure from the step error.",
+    "Step errors are synthetic. On Android native, UiAutomator2 taps by coordinates, so an overlay causes no \"click intercepted\" error; the modelled failure is the next wait timing out. Not device-verified.",
+    "Confidence values are fixed per rule and are not calibrated probabilities.",
+    "Deterministic outcomes are labelled stand-ins, not device runs."
+  ],
+  "cases": [
+    {
+      "caseId": "H01_healthy_qty1",
+      "class": "healthy",
+      "expected": {
+        "verdict": "pass"
+      },
+      "deterministic": "passed",
+      "tree_only": {
+        "applicable": true,
+        "verdict": "pass",
+        "defect": null,
+        "abstainReason": null,
+        "correct": true,
+        "verdictCorrect": true,
+        "fallback": null,
+        "rulesFired": []
+      },
+      "tree_screenshot": {
+        "applicable": true,
+        "verdict": "pass",
+        "defect": null,
+        "abstainReason": null,
+        "correct": true,
+        "verdictCorrect": true,
+        "fallback": null,
+        "rulesFired": []
+      }
+    },
+    {
+      "caseId": "H02_healthy_qty2",
+      "class": "healthy",
+      "expected": {
+        "verdict": "pass"
+      },
+      "deterministic": "passed",
+      "tree_only": {
+        "applicable": true,
+        "verdict": "pass",
+        "defect": null,
+        "abstainReason": null,
+        "correct": true,
+        "verdictCorrect": true,
+        "fallback": null,
+        "rulesFired": []
+      },
+      "tree_screenshot": {
+        "applicable": true,
+        "verdict": "pass",
+        "defect": null,
+        "abstainReason": null,
+        "correct": true,
+        "verdictCorrect": true,
+        "fallback": null,
+        "rulesFired": []
+      }
+    },
+    {
+      "caseId": "H03_healthy_with_toast",
+      "class": "healthy",
+      "expected": {
+        "verdict": "pass"
+      },
+      "deterministic": "passed",
+      "tree_only": {
+        "applicable": true,
+        "verdict": "pass",
+        "defect": null,
+        "abstainReason": null,
+        "correct": true,
+        "verdictCorrect": true,
+        "fallback": null,
+        "rulesFired": []
+      },
+      "tree_screenshot": {
+        "applicable": true,
+        "verdict": "pass",
+        "defect": null,
+        "abstainReason": null,
+        "correct": true,
+        "verdictCorrect": true,
+        "fallback": null,
+        "rulesFired": []
+      }
+    },
+    {
+      "caseId": "H04_healthy_qty3_other_product",
+      "class": "healthy",
+      "expected": {
+        "verdict": "pass"
+      },
+      "deterministic": "passed",
+      "tree_only": {
+        "applicable": true,
+        "verdict": "pass",
+        "defect": null,
+        "abstainReason": null,
+        "correct": true,
+        "verdictCorrect": true,
+        "fallback": null,
+        "rulesFired": []
+      },
+      "tree_screenshot": {
+        "applicable": true,
+        "verdict": "pass",
+        "defect": null,
+        "abstainReason": null,
+        "correct": true,
+        "verdictCorrect": true,
+        "fallback": null,
+        "rulesFired": []
+      }
+    },
+    {
+      "caseId": "V01_overlay_covers_checkout",
+      "class": "visual_only_defect",
+      "expected": {
+        "verdict": "fail",
+        "defect": "checkout_button_occluded"
+      },
+      "deterministic": "failed",
+      "tree_only": {
+        "applicable": true,
+        "verdict": "fail",
+        "defect": "unexplained_step_failure",
+        "abstainReason": null,
+        "correct": false,
+        "verdictCorrect": true,
+        "fallback": null,
+        "rulesFired": [
+          "E1_step_error"
+        ]
+      },
+      "tree_screenshot": {
+        "applicable": true,
+        "verdict": "fail",
+        "defect": "checkout_button_occluded",
+        "abstainReason": null,
+        "correct": true,
+        "verdictCorrect": true,
+        "fallback": null,
+        "rulesFired": [
+          "V1_checkout_occlusion"
+        ]
+      }
+    },
+    {
+      "caseId": "V02_error_banner_not_in_tree",
+      "class": "visual_only_defect",
+      "expected": {
+        "verdict": "fail",
+        "defect": "error_banner_not_in_tree"
+      },
+      "deterministic": "passed",
+      "tree_only": {
+        "applicable": true,
+        "verdict": "pass",
+        "defect": null,
+        "abstainReason": null,
+        "correct": false,
+        "verdictCorrect": false,
+        "fallback": null,
+        "rulesFired": []
+      },
+      "tree_screenshot": {
+        "applicable": true,
+        "verdict": "fail",
+        "defect": "error_banner_not_in_tree",
+        "abstainReason": null,
+        "correct": true,
+        "verdictCorrect": true,
+        "fallback": null,
+        "rulesFired": [
+          "V2_untracked_error_banner"
+        ]
+      }
+    },
+    {
+      "caseId": "V03_total_blank",
+      "class": "visual_only_defect",
+      "expected": {
+        "verdict": "fail",
+        "defect": "total_blank"
+      },
+      "deterministic": "passed",
+      "tree_only": {
+        "applicable": true,
+        "verdict": "pass",
+        "defect": null,
+        "abstainReason": null,
+        "correct": false,
+        "verdictCorrect": false,
+        "fallback": null,
+        "rulesFired": []
+      },
+      "tree_screenshot": {
+        "applicable": true,
+        "verdict": "fail",
+        "defect": "total_blank",
+        "abstainReason": null,
+        "correct": true,
+        "verdictCorrect": true,
+        "fallback": null,
+        "rulesFired": [
+          "V3_total_render"
+        ]
+      }
+    },
+    {
+      "caseId": "V04_total_truncated",
+      "class": "visual_only_defect",
+      "expected": {
+        "verdict": "fail",
+        "defect": "total_truncated"
+      },
+      "deterministic": "passed",
+      "tree_only": {
+        "applicable": true,
+        "verdict": "pass",
+        "defect": null,
+        "abstainReason": null,
+        "correct": false,
+        "verdictCorrect": false,
+        "fallback": null,
+        "rulesFired": []
+      },
+      "tree_screenshot": {
+        "applicable": true,
+        "verdict": "fail",
+        "defect": "total_truncated",
+        "abstainReason": null,
+        "correct": true,
+        "verdictCorrect": true,
+        "fallback": null,
+        "rulesFired": [
+          "V3_total_render"
+        ]
+      }
+    },
+    {
+      "caseId": "V05_quantity_render_mismatch",
+      "class": "visual_only_defect",
+      "expected": {
+        "verdict": "fail",
+        "defect": "quantity_render_mismatch"
+      },
+      "deterministic": "passed",
+      "tree_only": {
+        "applicable": true,
+        "verdict": "pass",
+        "defect": null,
+        "abstainReason": null,
+        "correct": false,
+        "verdictCorrect": false,
+        "fallback": null,
+        "rulesFired": []
+      },
+      "tree_screenshot": {
+        "applicable": true,
+        "verdict": "fail",
+        "defect": "quantity_render_mismatch",
+        "abstainReason": null,
+        "correct": true,
+        "verdictCorrect": true,
+        "fallback": null,
+        "rulesFired": [
+          "V4_quantity_render"
+        ]
+      }
+    },
+    {
+      "caseId": "V06_keyboard_covers_checkout",
+      "class": "visual_only_defect",
+      "expected": {
+        "verdict": "fail",
+        "defect": "checkout_button_occluded"
+      },
+      "deterministic": "failed",
+      "tree_only": {
+        "applicable": true,
+        "verdict": "fail",
+        "defect": "unexplained_step_failure",
+        "abstainReason": null,
+        "correct": false,
+        "verdictCorrect": true,
+        "fallback": null,
+        "rulesFired": [
+          "E1_step_error"
+        ]
+      },
+      "tree_screenshot": {
+        "applicable": true,
+        "verdict": "fail",
+        "defect": "checkout_button_occluded",
+        "abstainReason": null,
+        "correct": true,
+        "verdictCorrect": true,
+        "fallback": null,
+        "rulesFired": [
+          "V1_checkout_occlusion"
+        ]
+      }
+    },
+    {
+      "caseId": "V07_total_render_mismatch",
+      "class": "visual_only_defect",
+      "expected": {
+        "verdict": "fail",
+        "defect": "total_render_mismatch"
+      },
+      "deterministic": "passed",
+      "tree_only": {
+        "applicable": true,
+        "verdict": "pass",
+        "defect": null,
+        "abstainReason": null,
+        "correct": false,
+        "verdictCorrect": false,
+        "fallback": null,
+        "rulesFired": []
+      },
+      "tree_screenshot": {
+        "applicable": true,
+        "verdict": "fail",
+        "defect": "total_render_mismatch",
+        "abstainReason": null,
+        "correct": true,
+        "verdictCorrect": true,
+        "fallback": null,
+        "rulesFired": [
+          "V3_total_render"
+        ]
+      }
+    },
+    {
+      "caseId": "T01_tree_error_banner",
+      "class": "tree_visible_defect",
+      "expected": {
+        "verdict": "fail",
+        "defect": "tree_error_state"
+      },
+      "deterministic": "failed",
+      "tree_only": {
+        "applicable": true,
+        "verdict": "fail",
+        "defect": "tree_error_state",
+        "abstainReason": null,
+        "correct": true,
+        "verdictCorrect": true,
+        "fallback": null,
+        "rulesFired": [
+          "X3_tree_error"
+        ]
+      },
+      "tree_screenshot": {
+        "applicable": true,
+        "verdict": "fail",
+        "defect": "tree_error_state",
+        "abstainReason": null,
+        "correct": true,
+        "verdictCorrect": true,
+        "fallback": null,
+        "rulesFired": [
+          "X3_tree_error"
+        ]
+      }
+    },
+    {
+      "caseId": "T02_tree_quantity_mismatch",
+      "class": "tree_visible_defect",
+      "expected": {
+        "verdict": "fail",
+        "defect": "tree_quantity_mismatch"
+      },
+      "deterministic": "failed",
+      "tree_only": {
+        "applicable": true,
+        "verdict": "fail",
+        "defect": "tree_quantity_mismatch",
+        "abstainReason": null,
+        "correct": true,
+        "verdictCorrect": true,
+        "fallback": null,
+        "rulesFired": [
+          "X5_tree_quantity",
+          "X6_tree_total"
+        ]
+      },
+      "tree_screenshot": {
+        "applicable": true,
+        "verdict": "fail",
+        "defect": "tree_quantity_mismatch",
+        "abstainReason": null,
+        "correct": true,
+        "verdictCorrect": true,
+        "fallback": null,
+        "rulesFired": [
+          "X5_tree_quantity",
+          "X6_tree_total"
+        ]
+      }
+    },
+    {
+      "caseId": "T03_checkout_button_missing",
+      "class": "tree_visible_defect",
+      "expected": {
+        "verdict": "fail",
+        "defect": "checkout_button_missing"
+      },
+      "deterministic": "failed",
+      "tree_only": {
+        "applicable": true,
+        "verdict": "fail",
+        "defect": "checkout_button_missing",
+        "abstainReason": null,
+        "correct": true,
+        "verdictCorrect": true,
+        "fallback": null,
+        "rulesFired": [
+          "X4_checkout_presence"
+        ]
+      },
+      "tree_screenshot": {
+        "applicable": true,
+        "verdict": "fail",
+        "defect": "checkout_button_missing",
+        "abstainReason": null,
+        "correct": true,
+        "verdictCorrect": true,
+        "fallback": null,
+        "rulesFired": [
+          "X4_checkout_presence"
+        ]
+      }
+    },
+    {
+      "caseId": "T04_tree_total_mismatch",
+      "class": "tree_visible_defect",
+      "expected": {
+        "verdict": "fail",
+        "defect": "tree_total_mismatch"
+      },
+      "deterministic": "failed",
+      "tree_only": {
+        "applicable": true,
+        "verdict": "fail",
+        "defect": "tree_total_mismatch",
+        "abstainReason": null,
+        "correct": true,
+        "verdictCorrect": true,
+        "fallback": null,
+        "rulesFired": [
+          "X6_tree_total"
+        ]
+      },
+      "tree_screenshot": {
+        "applicable": true,
+        "verdict": "fail",
+        "defect": "tree_total_mismatch",
+        "abstainReason": null,
+        "correct": true,
+        "verdictCorrect": true,
+        "fallback": null,
+        "rulesFired": [
+          "X6_tree_total"
+        ]
+      }
+    },
+    {
+      "caseId": "T05_tree_error_screenshot_missing",
+      "class": "tree_visible_defect",
+      "expected": {
+        "verdict": "fail",
+        "defect": "tree_error_state"
+      },
+      "deterministic": "failed",
+      "tree_only": {
+        "applicable": true,
+        "verdict": "fail",
+        "defect": "tree_error_state",
+        "abstainReason": null,
+        "correct": true,
+        "verdictCorrect": true,
+        "fallback": null,
+        "rulesFired": [
+          "X3_tree_error"
+        ]
+      },
+      "tree_screenshot": {
+        "applicable": true,
+        "verdict": "fail",
+        "defect": "tree_error_state",
+        "abstainReason": null,
+        "correct": true,
+        "verdictCorrect": true,
+        "fallback": "SCREENSHOT_UNAVAILABLE(missing)",
+        "rulesFired": [
+          "X3_tree_error",
+          "F1_screenshot_fallback"
+        ]
+      }
+    },
+    {
+      "caseId": "A01_screenshot_missing",
+      "class": "abstain_expected",
+      "expected": {
+        "verdict": "abstain",
+        "abstainReason": "screenshot_unavailable"
+      },
+      "deterministic": "passed",
+      "tree_only": {
+        "applicable": false,
+        "verdict": "pass",
+        "defect": null,
+        "abstainReason": null,
+        "correct": null,
+        "verdictCorrect": null,
+        "fallback": null,
+        "rulesFired": []
+      },
+      "tree_screenshot": {
+        "applicable": true,
+        "verdict": "abstain",
+        "defect": null,
+        "abstainReason": "screenshot_unavailable",
+        "correct": true,
+        "verdictCorrect": true,
+        "fallback": "SCREENSHOT_UNAVAILABLE(missing)",
+        "rulesFired": [
+          "F1_screenshot_fallback"
+        ]
+      }
+    },
+    {
+      "caseId": "A02_screenshot_corrupt",
+      "class": "abstain_expected",
+      "expected": {
+        "verdict": "abstain",
+        "abstainReason": "screenshot_unavailable"
+      },
+      "deterministic": "passed",
+      "tree_only": {
+        "applicable": false,
+        "verdict": "pass",
+        "defect": null,
+        "abstainReason": null,
+        "correct": null,
+        "verdictCorrect": null,
+        "fallback": null,
+        "rulesFired": []
+      },
+      "tree_screenshot": {
+        "applicable": true,
+        "verdict": "abstain",
+        "defect": null,
+        "abstainReason": "screenshot_unavailable",
+        "correct": true,
+        "verdictCorrect": true,
+        "fallback": "SCREENSHOT_UNAVAILABLE(corrupt)",
+        "rulesFired": [
+          "F1_screenshot_fallback"
+        ]
+      }
+    },
+    {
+      "caseId": "A03_screenshot_dimension_mismatch",
+      "class": "abstain_expected",
+      "expected": {
+        "verdict": "abstain",
+        "abstainReason": "screenshot_unavailable"
+      },
+      "deterministic": "passed",
+      "tree_only": {
+        "applicable": false,
+        "verdict": "pass",
+        "defect": null,
+        "abstainReason": null,
+        "correct": null,
+        "verdictCorrect": null,
+        "fallback": null,
+        "rulesFired": []
+      },
+      "tree_screenshot": {
+        "applicable": true,
+        "verdict": "abstain",
+        "defect": null,
+        "abstainReason": "screenshot_unavailable",
+        "correct": true,
+        "verdictCorrect": true,
+        "fallback": "SCREENSHOT_UNAVAILABLE(dimension_mismatch)",
+        "rulesFired": [
+          "F1_screenshot_fallback"
+        ]
+      }
+    },
+    {
+      "caseId": "A04_transition_ambiguous",
+      "class": "abstain_expected",
+      "expected": {
+        "verdict": "abstain",
+        "abstainReason": "ambiguous_screen_state"
+      },
+      "deterministic": "passed",
+      "tree_only": {
+        "applicable": true,
+        "verdict": "abstain",
+        "defect": null,
+        "abstainReason": "ambiguous_screen_state",
+        "correct": true,
+        "verdictCorrect": true,
+        "fallback": null,
+        "rulesFired": [
+          "X2_ambiguous_anchor"
+        ]
+      },
+      "tree_screenshot": {
+        "applicable": true,
+        "verdict": "abstain",
+        "defect": null,
+        "abstainReason": "ambiguous_screen_state",
+        "correct": true,
+        "verdictCorrect": true,
+        "fallback": null,
+        "rulesFired": [
+          "X2_ambiguous_anchor"
+        ]
+      }
+    },
+    {
+      "caseId": "A05_partial_occlusion_ambiguous",
+      "class": "abstain_expected",
+      "expected": {
+        "verdict": "abstain",
+        "abstainReason": "partial_occlusion_ambiguous"
+      },
+      "deterministic": "passed",
+      "tree_only": {
+        "applicable": true,
+        "verdict": "pass",
+        "defect": null,
+        "abstainReason": null,
+        "correct": false,
+        "verdictCorrect": false,
+        "fallback": null,
+        "rulesFired": []
+      },
+      "tree_screenshot": {
+        "applicable": true,
+        "verdict": "abstain",
+        "defect": null,
+        "abstainReason": "partial_occlusion_ambiguous",
+        "correct": true,
+        "verdictCorrect": true,
+        "fallback": null,
+        "rulesFired": [
+          "V1_checkout_occlusion"
+        ]
+      }
+    },
+    {
+      "caseId": "A06_page_source_missing",
+      "class": "abstain_expected",
+      "expected": {
+        "verdict": "abstain",
+        "abstainReason": "xml_unavailable"
+      },
+      "deterministic": "passed",
+      "tree_only": {
+        "applicable": true,
+        "verdict": "abstain",
+        "defect": null,
+        "abstainReason": "xml_unavailable",
+        "correct": true,
+        "verdictCorrect": true,
+        "fallback": null,
+        "rulesFired": [
+          "X1_xml_parse"
+        ]
+      },
+      "tree_screenshot": {
+        "applicable": true,
+        "verdict": "abstain",
+        "defect": null,
+        "abstainReason": "xml_unavailable",
+        "correct": true,
+        "verdictCorrect": true,
+        "fallback": null,
+        "rulesFired": [
+          "X1_xml_parse"
+        ]
+      }
+    },
+    {
+      "caseId": "L01_invisible_tap_interceptor",
+      "class": "known_limitation",
+      "expected": {
+        "verdict": "fail",
+        "defect": "checkout_tap_intercepted"
+      },
+      "deterministic": "failed",
+      "tree_only": {
+        "applicable": true,
+        "verdict": "fail",
+        "defect": "unexplained_step_failure",
+        "abstainReason": null,
+        "correct": false,
+        "verdictCorrect": true,
+        "fallback": null,
+        "rulesFired": [
+          "E1_step_error"
+        ]
+      },
+      "tree_screenshot": {
+        "applicable": true,
+        "verdict": "fail",
+        "defect": "unexplained_step_failure",
+        "abstainReason": null,
+        "correct": false,
+        "verdictCorrect": true,
+        "fallback": null,
+        "rulesFired": [
+          "E1_step_error"
+        ]
+      }
+    },
+    {
+      "caseId": "B01_centre_bubble",
+      "class": "visual_only_defect",
+      "expected": {
+        "verdict": "fail",
+        "defect": "checkout_button_occluded"
+      },
+      "deterministic": "failed",
+      "tree_only": {
+        "applicable": true,
+        "verdict": "fail",
+        "defect": "unexplained_step_failure",
+        "abstainReason": null,
+        "correct": false,
+        "verdictCorrect": true,
+        "fallback": null,
+        "rulesFired": [
+          "E1_step_error"
+        ]
+      },
+      "tree_screenshot": {
+        "applicable": true,
+        "verdict": "fail",
+        "defect": "checkout_button_occluded",
+        "abstainReason": null,
+        "correct": true,
+        "verdictCorrect": true,
+        "fallback": null,
+        "rulesFired": [
+          "V1_checkout_occlusion"
+        ]
+      }
+    },
+    {
+      "caseId": "B02_left_half_dialog",
+      "class": "visual_only_defect",
+      "expected": {
+        "verdict": "fail",
+        "defect": "checkout_button_occluded"
+      },
+      "deterministic": "failed",
+      "tree_only": {
+        "applicable": true,
+        "verdict": "fail",
+        "defect": "unexplained_step_failure",
+        "abstainReason": null,
+        "correct": false,
+        "verdictCorrect": true,
+        "fallback": null,
+        "rulesFired": [
+          "E1_step_error"
+        ]
+      },
+      "tree_screenshot": {
+        "applicable": true,
+        "verdict": "fail",
+        "defect": "checkout_button_occluded",
+        "abstainReason": null,
+        "correct": true,
+        "verdictCorrect": true,
+        "fallback": null,
+        "rulesFired": [
+          "V1_checkout_occlusion"
+        ]
+      }
+    },
+    {
+      "caseId": "B03_half_cover_centre_visible",
+      "class": "visual_only_defect",
+      "expected": {
+        "verdict": "fail",
+        "defect": "checkout_button_occluded"
+      },
+      "deterministic": "passed",
+      "tree_only": {
+        "applicable": true,
+        "verdict": "pass",
+        "defect": null,
+        "abstainReason": null,
+        "correct": false,
+        "verdictCorrect": false,
+        "fallback": null,
+        "rulesFired": []
+      },
+      "tree_screenshot": {
+        "applicable": true,
+        "verdict": "fail",
+        "defect": "checkout_button_occluded",
+        "abstainReason": null,
+        "correct": true,
+        "verdictCorrect": true,
+        "fallback": null,
+        "rulesFired": [
+          "V1_checkout_occlusion"
+        ]
+      }
+    },
+    {
+      "caseId": "B04_just_under_half_cover",
+      "class": "abstain_expected",
+      "expected": {
+        "verdict": "abstain",
+        "abstainReason": "partial_occlusion_ambiguous"
+      },
+      "deterministic": "passed",
+      "tree_only": {
+        "applicable": true,
+        "verdict": "pass",
+        "defect": null,
+        "abstainReason": null,
+        "correct": false,
+        "verdictCorrect": false,
+        "fallback": null,
+        "rulesFired": []
+      },
+      "tree_screenshot": {
+        "applicable": true,
+        "verdict": "abstain",
+        "defect": null,
+        "abstainReason": "partial_occlusion_ambiguous",
+        "correct": true,
+        "verdictCorrect": true,
+        "fallback": null,
+        "rulesFired": [
+          "V1_checkout_occlusion"
+        ]
+      }
+    }
+  ]
+}

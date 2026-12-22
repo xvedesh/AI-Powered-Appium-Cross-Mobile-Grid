@@ -1,0 +1,18 @@
+{
+  "checkpoint": "cart_before_checkout",
+  "expected": {
+    "productName": "SYNTHETIC DUFFEL BAG",
+    "quantity": "3",
+    "total": "$136.50"
+  },
+  "steps": [
+    "launch synthetic cart app (fixture, no device)",
+    "add \"SYNTHETIC DUFFEL BAG\" to cart",
+    "set quantity to 3",
+    "open cart",
+    "assert quantity and total text, assert no error element is displayed",
+    "tap checkout and wait for the checkout-info screen",
+    "capture page source + screenshot (at the checkpoint, or when a step failed)"
+  ],
+  "stepError": null
+}

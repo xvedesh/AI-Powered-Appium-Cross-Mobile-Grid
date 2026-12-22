@@ -1,0 +1,147 @@
+{
+  "tool": "c8 (V8 coverage, istanbul json-summary)",
+  "source": "coverage/unit/coverage-summary.json",
+  "lanes": [
+    {
+      "id": "analyzer",
+      "label": "Failure-analysis rule engine (existing analyzer)",
+      "fileCount": 3,
+      "lines": {
+        "total": 486,
+        "covered": 486,
+        "pct": 100
+      },
+      "branches": {
+        "total": 146,
+        "covered": 136,
+        "pct": 93.15
+      },
+      "functions": {
+        "total": 14,
+        "covered": 14,
+        "pct": 100
+      },
+      "files": [
+        {
+          "file": "test/util/ai/failureAnalysis.prompt.ts",
+          "lines": "53/53",
+          "branches": "1/4"
+        },
+        {
+          "file": "test/util/ai/failureAnalysis.utils.ts",
+          "lines": "330/330",
+          "branches": "84/91"
+        },
+        {
+          "file": "test/util/ai/failureSignalExtractor.ts",
+          "lines": "103/103",
+          "branches": "51/51"
+        }
+      ]
+    },
+    {
+      "id": "config",
+      "label": "Runtime config, capability and selector resolution (pure modules)",
+      "fileCount": 12,
+      "lines": {
+        "total": 569,
+        "covered": 567,
+        "pct": 99.65
+      },
+      "branches": {
+        "total": 90,
+        "covered": 86,
+        "pct": 95.56
+      },
+      "functions": {
+        "total": 20,
+        "covered": 20,
+        "pct": 100
+      },
+      "files": [
+        {
+          "file": "test/config/android.caps.ts",
+          "lines": "2/2",
+          "branches": "1/1"
+        },
+        {
+          "file": "test/config/caps/android.native.caps.ts",
+          "lines": "34/34",
+          "branches": "10/11"
+        },
+        {
+          "file": "test/config/caps/android.web.caps.ts",
+          "lines": "13/13",
+          "branches": "0/0"
+        },
+        {
+          "file": "test/config/caps/ios.native.caps.ts",
+          "lines": "34/34",
+          "branches": "10/10"
+        },
+        {
+          "file": "test/config/caps/ios.web.caps.ts",
+          "lines": "12/12",
+          "branches": "0/0"
+        },
+        {
+          "file": "test/config/constants.ts",
+          "lines": "219/219",
+          "branches": "4/4"
+        },
+        {
+          "file": "test/config/env.provider.ts",
+          "lines": "51/53",
+          "branches": "5/6"
+        },
+        {
+          "file": "test/config/envs/qa.ts",
+          "lines": "6/6",
+          "branches": "0/0"
+        },
+        {
+          "file": "test/config/envs/stage.ts",
+          "lines": "6/6",
+          "branches": "0/0"
+        },
+        {
+          "file": "test/config/ios.caps.ts",
+          "lines": "2/2",
+          "branches": "1/1"
+        },
+        {
+          "file": "test/config/server.provider.ts",
+          "lines": "75/75",
+          "branches": "37/39"
+        },
+        {
+          "file": "test/pageobjects/pageVariant.ts",
+          "lines": "113/113",
+          "branches": "18/18"
+        }
+      ]
+    },
+    {
+      "id": "benchmark",
+      "label": "Offline multimodal benchmark (Task 2)",
+      "fileCount": 0,
+      "lines": {
+        "total": 0,
+        "covered": 0,
+        "pct": null
+      },
+      "branches": {
+        "total": 0,
+        "covered": 0,
+        "pct": null
+      },
+      "functions": {
+        "total": 0,
+        "covered": 0,
+        "pct": null
+      },
+      "files": []
+    }
+  ],
+  "unmeasured": "Device code (test/specs, page objects except pageVariant.ts, ContextCollector, WDIO hooks) and live-provider code (AIService, FailureAnalysisAgent, postRunAIAnalyzer) are not executed by the offline lane."
+}

@@ -3,7 +3,15 @@ import { spawn, spawnSync } from 'child_process';
 import path from 'path';
 import allureReporter from '@wdio/allure-reporter';
 import ContextCollector from './test/util/ContextCollector';
-import { PlatformTarget, parseServerUrl, resolveAppiumServer } from './test/config/server.provider';
+import {
+    PlatformTarget,
+    isExplicitRemoteServer as resolveIsExplicitRemoteServer,
+    parseServerUrl,
+    resolveAppiumServer,
+    LOCAL_SERVICE_BASE_PATH,
+    resolveAppiumServiceArgs,
+    resolveDefaultBasePath
+} from './test/config/server.provider';
 
 type CreateWdioConfigOptions = {
     platform: PlatformTarget;
@@ -34,14 +42,14 @@ const openAllureReport = (reportDir: string): void => {
 export const createWdioConfig = ({ platform, capabilities }: CreateWdioConfigOptions): WebdriverIO.Config => {
     const testEnv = (process.env.TEST_ENV ?? process.env.NODE_ENV ?? 'qa').toLowerCase();
     const appiumServer = resolveAppiumServer(platform);
-    const defaultBasePath = platform.startsWith('android')
-        ? (process.env.ANDROID_APPIUM_BASE_PATH ?? process.env.APPIUM_BASE_PATH ?? '/wd/hub')
-        : (process.env.IOS_APPIUM_BASE_PATH ?? process.env.APPIUM_BASE_PATH ?? '/');
+    const defaultBasePath = resolveDefaultBasePath(platform);
     const parsedServer = parseServerUrl(appiumServer, { defaultPath: defaultBasePath });
 
-    const isExplicitRemoteServer = Boolean(
-        process.env.APPIUM_SERVER || process.env.IOS_APPIUM_SERVER || process.env.ANDROID_APPIUM_SERVER
-    );
+    const isExplicitRemoteServer = resolveIsExplicitRemoteServer();
+    const appiumServiceArgs = resolveAppiumServiceArgs(platform);
+    // In local mode @wdio/appium-service starts Appium on base path "/" and sets that path on every
+    // capability, so a "/wd/hub" default would only be logged, never used.
+    const effectivePath = isExplicitRemoteServer ? parsedServer.path : LOCAL_SERVICE_BASE_PATH;
 
     process.env.PLATFORM = platform;
 
@@ -59,7 +67,7 @@ export const createWdioConfig = ({ platform, capabilities }: CreateWdioConfigOpt
     console.log(`>>> [INFO]: Resolved APPIUM_SERVER=${parsedServer.href}`);
     console.log(`>>> [INFO]: Appium host=${parsedServer.hostname}`);
     console.log(`>>> [INFO]: Appium port=${parsedServer.port}`);
-    console.log(`>>> [INFO]: Appium path=${parsedServer.path}`);
+    console.log(`>>> [INFO]: Appium path=${effectivePath}${isExplicitRemoteServer ? '' : ' (local @wdio/appium-service base path)'}`);
     console.log(`>>> [INFO]: Allure results dir=${allureResultsDir}`);
     console.log(`>>> [INFO]: Allure report dir=${allureReportDir}`);
     console.log(`>>> [INFO]: Error shots dir=${errorShotsDir}`);
@@ -69,14 +77,16 @@ export const createWdioConfig = ({ platform, capabilities }: CreateWdioConfigOpt
         tsConfigPath: './tsconfig.json',
         hostname: parsedServer.hostname,
         port: parsedServer.port,
-        path: parsedServer.path,
+        path: effectivePath,
         specs: ['./test/specs/**/*.ts'],
         maxInstances: 1,
         logLevel: 'info',
         waitforTimeout: 10000,
         connectionRetryTimeout: 300000,
         connectionRetryCount: 1,
-        services: isExplicitRemoteServer ? [] : ['appium'],
+        services: isExplicitRemoteServer
+            ? []
+            : [['appium', Object.keys(appiumServiceArgs).length > 0 ? { args: appiumServiceArgs } : {}]],
         framework: 'mocha',
         capabilities,
 

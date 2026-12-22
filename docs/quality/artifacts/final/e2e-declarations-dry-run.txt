@@ -1,0 +1,17 @@
+$ npm run test:e2e:list
+
+> test:e2e:list
+> node scripts/list-e2e-specs.mjs
+
+[e2e-inventory] platform=android-native declared=10 tests in 6 spec files (mocha --dry-run; NOT EXECUTED - no device)
+[e2e-inventory]   test/specs/auth.spec.ts :: Authentication Suite [android-native] should login successfully via Main Menu [android-native]
+[e2e-inventory]   test/specs/authFailure.spec.ts :: Authentication Failure Suite [android-native] should reject login: empty username is rejected [android-native]
+[e2e-inventory]   test/specs/authFailure.spec.ts :: Authentication Failure Suite [android-native] should reject login: empty password is rejected [android-native]
+[e2e-inventory]   test/specs/authFailure.spec.ts :: Authentication Failure Suite [android-native] should reject login: locked-out demo user is rejected [android-native]
+[e2e-inventory]   test/specs/cart.spec.ts :: Cart Contents, Quantity and Removal [android-native] cart shows exactly the selected product with quantity 1 and a matching total [android-native]
+[e2e-inventory]   test/specs/cart.spec.ts :: Cart Contents, Quantity and Removal [android-native] increasing quantity updates quantity, item count and total [android-native]
+[e2e-inventory]   test/specs/cart.spec.ts :: Cart Contents, Quantity and Removal [android-native] removing the only product shows the empty cart state and clears the badge [android-native]
+[e2e-inventory]   test/specs/checkoutValidation.spec.ts :: Checkout Shipping Validation [android-native] blocks "To Payment" and flags every required shipping field when the form is empty [android-native]
+[e2e-inventory]   test/specs/interruptionResume.spec.ts :: Interruption and Resume [android-native] keeps the cart after the app is backgrounded and resumed [android-native]
+[e2e-inventory]   test/specs/purchaseOneItem.spec.ts :: Purchase One Item Test [android-native] user should be able to purchase one catalog item [android-native]
+exit=0

@@ -1,0 +1,20 @@
+>>> [INFO]: Resolved PLATFORM=ios-web
+>>> [INFO]: Appium host=127.0.0.1
+>>> [INFO]: Appium port=4723
+>>> [INFO]: Appium path=/
+>>> [PREPARE]: Local Appium mode. WDIO Appium service will be used.
+2026-12-21T14:04:29.560Z INFO @wdio/appium-service: Will spawn Appium process: cmd /c node <repo>\node_modules\appium\index.js --base-path / --port 4723
+2026-12-21T14:04:35.380Z INFO @wdio/appium-service: Appium started with ID: 19056
+[worker] >>> [INFO]: Resolved PLATFORM=ios-web
+[worker] >>> [INFO]: Appium host=127.0.0.1
+[worker] >>> [INFO]: Appium port=4723
+[worker] >>> [INFO]: Appium path=/
+[worker] RUNNING in Safari(16.2) on iOS - file:///<repo>/test/specs/auth.spec.ts
+[worker] 2026-12-21T14:04:39.566Z ERROR webdriver: WebDriverError: Could not determine iOS SDK version: 'xcrun' executable is not found neither in the process working folder (<repo>) nor in any folders specified in the PATH environment variable (<PATH elided>) when running "http://127.0.0.1:4723/session" with method "POST"
+[worker] FAILED in Safari(16.2) on iOS - file:///<repo>/test/specs/auth.spec.ts (1 retries)
+[worker] RUNNING in Safari(16.2) on iOS - file:///<repo>/test/specs/purchaseOneItem.spec.ts
+[worker] FAILED in Safari(16.2) on iOS - file:///<repo>/test/specs/purchaseOneItem.spec.ts (1 retries)
+Spec Files:	 0 passed, 2 failed, 2 total (100% completed) in 00:00:07  
+2026-12-21T14:04:43.407Z INFO @wdio/appium-service: Killing entire Appium tree
+2026-12-21T14:04:43.673Z INFO @wdio/appium-service: Process and its children successfully terminated
+exit=1

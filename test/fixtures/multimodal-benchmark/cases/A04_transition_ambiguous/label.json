@@ -1,0 +1,23 @@
+{
+  "caseId": "A04_transition_ambiguous",
+  "labelVersion": 2,
+  "class": "abstain_expected",
+  "labeledBy": "hand-authored by inspecting the rendered fixture against the labelling guideline (docs/benchmark/multimodal-benchmark.md); synthetic data",
+  "appState": {
+    "screen": "cart_to_checkout_transition",
+    "whatTheUserSees": "Frame caught mid-navigation: the cart on the left, the checkout-info panel sliding in on the right.",
+    "screenshotUsable": true,
+    "checkoutButton": null,
+    "errorVisible": null,
+    "renderedQuantity": null,
+    "renderedTotal": null
+  },
+  "expected": {
+    "verdict": "abstain",
+    "abstainReason": "ambiguous_screen_state"
+  },
+  "deterministic": {
+    "checkoutAssertion": "passed",
+    "source": "synthetic stand-in for the deterministic Appium checks at this checkpoint (getText of quantity/total, no error element displayed, checkout tap reaches checkout info); not a device run. When it is \"failed\", log.json carries the step error such a run would report"
+  }
+}

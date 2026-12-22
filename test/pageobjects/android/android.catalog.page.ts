@@ -1,4 +1,4 @@
-import { PURCHASE_FLOW } from '../../config/constants';
+import { CART_SCREEN, CHECKOUT_VALIDATION, PURCHASE_FLOW } from '../../config/constants';
 import { CHECKOUT_DATA } from '../../data/checkout';
 import { ICatalogPage, PaymentDetails, ShippingDetails } from '../CatalogPage';
 
@@ -139,6 +139,24 @@ class AndroidCatalogPage implements ICatalogPage {
     async continueShopping(): Promise<void> {
         await this.continueShoppingButton.waitForDisplayed();
         await this.continueShoppingButton.click();
+    }
+
+    async getProductDetailPrice(): Promise<string> {
+        const price = $(CART_SCREEN.PRODUCT_DETAIL_PRICE.android);
+        await price.waitForDisplayed({ timeout: 10000 });
+        return price.getText();
+    }
+
+    async getVisibleShippingErrors(): Promise<string[]> {
+        const visible: string[] = [];
+        for (const { field, selector } of CHECKOUT_VALIDATION.REQUIRED_FIELD_ERRORS.android) {
+            // INVISIBLE error views are not exposed in the UiAutomator2 tree, so isDisplayed()
+            // is false until CheckoutInfoFragment flips them to VISIBLE.
+            if (await $(selector).isDisplayed()) {
+                visible.push(field);
+            }
+        }
+        return visible;
     }
 }
 

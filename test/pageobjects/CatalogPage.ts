@@ -30,4 +30,8 @@ export interface ICatalogPage {
     waitForCheckoutCompletePage(): Promise<void>;
     waitForContinueShoppingButton(): Promise<void>;
     continueShopping(): Promise<void>;
+    /** Price text shown on the product detail screen, e.g. "$29.99". */
+    getProductDetailPrice(): Promise<string>;
+    /** Names of required shipping fields whose validation error is currently displayed. */
+    getVisibleShippingErrors(): Promise<string[]>;
 }

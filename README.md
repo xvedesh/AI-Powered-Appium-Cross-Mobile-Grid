@@ -2,11 +2,14 @@
 
 Mobile automation framework built with WebdriverIO v9, TypeScript, and Appium.
 
-Supported targets:
+Configured targets (see [Lanes and status](#lanes-and-status) for what has actually been executed):
 - `ios-native` via XCUITest
 - `android-native` via UiAutomator2
 - `ios-web` via mobile Safari
 - `android-web` via mobile Chrome
+
+Offline checks that need no device and no credentials: typecheck, unit tests with coverage, the E2E
+declaration inventory, and the [offline multimodal checkpoint benchmark](docs/benchmark/multimodal-benchmark.md).
 
 ## Framework Overview
 
@@ -18,6 +21,101 @@ At a high level, the framework provides:
 - page object based test design for maintainability
 - Allure reporting for execution visibility
 - an AI failure analysis agent that explains failed runs using captured artifacts
+- an offline checkpoint benchmark (synthetic, not yet integrated) that compares two deterministic rule sets, page tree plus logs versus the same plus screenshot pixel signals, on hand-labelled synthetic cases
+
+## Quick Start: Offline Checks (no device, no credentials)
+
+Prerequisites: Node.js 24 and npm. Java 8+ is needed only for `npm run benchmark:allure`.
+No emulator, simulator, Appium server, API key or network service is used. `OPENAI_API_KEY` is not
+needed. The offline runners (unit tests, coverage, mutation probe, E2E inventory and the seeded-run
+verifier) start their child processes through `scripts/offline-env.cjs`, which:
+- removes `OPENAI_API_KEY`
+- sets `POST_RUN_AI=false`
+- points dotenv at a file that does not exist
+
+Without the last step, `wdio.base.conf.ts`, which imports `dotenv/config` and is loaded by the config unit
+tests, could put the key back from a local `.env`. A unit test checks this. The benchmark code never reads
+the key. This covers the commands below. It does not cover running `node --test` or the benchmark CLI
+directly in a shell that has the key set: unset it there yourself.
+
+```bash
+npm ci --ignore-scripts          # project deps; skips browser-driver download scripts
+npm run typecheck                # tsc --noEmit
+npm run test:unit                # node:test unit tests (analyzer rules, config/selector resolution, benchmark)
+npm run test:unit:coverage       # same, with c8 line/branch coverage per lane (coverage/unit/)
+npm run test:e2e:list            # lists the WDIO E2E tests via mocha --dry-run; NOT an execution
+npm run benchmark                # offline multimodal benchmark; exit 0 when its gate passes
+npm run benchmark:seeded         # seeded regression (visual rule removed); exits 1 for a named reason
+npm run benchmark:seeded:mislabel   # seeded mislabelled case; exits 1 for a named reason
+npm run benchmark:seeded:healthy # seeded false alarm on healthy carts; exits 1 for a named reason
+npm run benchmark:seeded:verify  # checks that all three seeded commands fail exactly the checks and cases they name
+npm run benchmark:allure         # optional: Allure HTML for the benchmark (needs Java)
+```
+
+Reports: `reports/multimodal-benchmark/index.html` (self-contained), `reports/multimodal-benchmark/results.json`,
+`allure-results/multimodal-benchmark/`, `coverage/unit/coverage-lanes.json` and `reports/unit/junit.xml`.
+CI runs the same commands in [.github/workflows/offline-quality.yml](.github/workflows/offline-quality.yml).
+
+## Lanes and Status
+
+| Lane | Command | Status (last checked 2026-12-21) | Requirement |
+|---|---|---|---|
+| Offline: typecheck, unit tests, coverage, benchmark | see Quick Start | executed locally; CI workflow added, not yet run remotely | Node 24 |
+| android-native (emulator/device) | `npm run test:android:native` | blocked on the audit host: no Android SDK or emulator | Android SDK + `adb` + a running AVD/device, `ANDROID_HOME`; app `mda-2.2.0-25.apk` ([saucelabs/my-demo-app-android 2.2.0](https://github.com/saucelabs/my-demo-app-android/releases/tag/2.2.0)) in `ANDROID_APP_PATH`; Appium 3.2.0 + uiautomator2 7.0.0 come from `npm ci` |
+| android-web (Chrome) | `npm run test:android:web` | blocked: no Android SDK or emulator | as android-native, plus Chrome on the device; targets the third-party site saucedemo.com (opt-in) |
+| ios-native (simulator) | `npm run test:ios:native` | blocked: needs macOS | macOS + Xcode + a booted simulator; a "My Demo App.app" simulator build ([saucelabs/my-demo-app-ios](https://github.com/saucelabs/my-demo-app-ios/releases); version not pinned yet) in `IOS_APP_PATH`; xcuitest 10.24.2 comes from `npm ci` |
+| ios-web (Safari) | `npm run test:ios:web` | blocked: needs macOS | macOS + Xcode + simulator; targets saucedemo.com (opt-in) |
+| Vision-LLM adapter for the benchmark | `MULTIMODAL_VISION_LIVE=1 ...` | not run; awaiting owner approval for model spend | see [the benchmark doc](docs/benchmark/multimodal-benchmark.md#optional-vision-llm-adapter-not-run) |
+
+Device lanes can run on a self-hosted runner through the manual workflow
+[.github/workflows/device-lanes.yml](.github/workflows/device-lanes.yml). No device result is claimed
+anywhere in this repository. The coverage and integrity audit with the exact blockers is in
+[docs/quality/coverage-audit.md](docs/quality/coverage-audit.md).
+
+## Multimodal Checkpoint Benchmark
+
+`npm run benchmark` runs an offline benchmark on 27 synthetic cart-checkpoint cases. Each case has:
+- a generated screenshot
+- a UiAutomator2-style page source
+- a checkpoint log with the expected values and the synthetic step error, if a step failed
+- a hand-authored app-state label
+
+It compares two deterministic rule sets on the same cases:
+- `tree_only` reads the page source and the log.
+- `tree_screenshot` adds pixel signals: pixel colours in the regions the page source points to, and reading of the dataset's own bitmap font. **It is not a vision model.**
+
+Neither mode is the existing AI failure analysis agent below. That agent already sends the screenshot and
+the error and stack to an LLM, and the benchmark does not evaluate it. The benchmark is **synthetic,
+offline and not yet integrated**: it is not wired into the WDIO hooks or the post-run analyzer.
+
+The cases include screens where the tree looks right but the screen is wrong:
+- an overlay or keyboard over the checkout button
+- an error banner that is not in the tree
+- a blank, truncated or stale total
+- the wrong quantity rendered
+
+Some cases have abstention as the right answer:
+- a missing, corrupt or mismatched screenshot
+- a mid-transition dump
+- partial occlusion
+
+Four boundary cases test the "hidden checkout button" guideline (centre covered, or at least half covered).
+The pixel rule was aligned with that guideline after these cases were added, so they are not held-out.
+
+Every result carries evidence fields and a `SCREENSHOT_UNAVAILABLE` fallback marker when the screenshot
+cannot be used.
+
+Local demo result on this hand-designed set:
+- tree_screenshot: 26/27 correct.
+- tree_only: 11/24 correct. Three screenshot-only abstentions are not applicable to it.
+- **Read these numbers together with the ceiling.** Many cases share byte-identical page source and log, so no tree-only analyzer can exceed 16/24 on this set. Most of the gap is built into the case mix.
+- These are demo results, not estimates for real screens.
+
+The known outcome mismatch is `V05_quantity_render_mismatch`: in this synthetic case the tree says 2 and
+the screen shows 1, so the deterministic checkout passes while the user sees the wrong quantity. **The benchmark is diagnostic: the deterministic Appium/app result
+decides checkout success.** Details, the labelling guideline, the gate and the limitations are in
+[docs/benchmark/multimodal-benchmark.md](docs/benchmark/multimodal-benchmark.md). A demo script is in
+[docs/demo/DEMO.md](docs/demo/DEMO.md).
 
 ## AI Failure Analysis Agent
 
@@ -50,7 +148,7 @@ The implementation is a lightweight post-run analysis pipeline:
 
 ## How It Works in Practice
 
-The agent is enabled only when `OPENAI_API_KEY` is available. During a run, the tests execute normally. After the run, if `POST_RUN_AI=true`, the framework waits for failure analysis to complete before generating the report. This ensures the AI diagnosis is already written into `allure-results/<platform>` and shows up inside the final Allure report.
+The agent is enabled only when `OPENAI_API_KEY` is available, and the post-run step runs only with `POST_RUN_AI=true`. The offline checks above never need the key. During a run, the tests execute normally. After the run, if `POST_RUN_AI=true`, the framework waits for failure analysis to complete before generating the report. This ensures the AI diagnosis is already written into `allure-results/<platform>` and shows up inside the final Allure report.
 
 This design keeps the framework readable and predictable:
 - test execution remains standard WebdriverIO + Appium
@@ -78,7 +176,9 @@ npm run test:ios:web:fresh
 npm run test:android:web:fresh
 ```
 
-Demo runs with automatic AI analysis, report generation, and report opening:
+Demo runs with automatic AI analysis, report generation, and report opening. These scripts set
+`POST_RUN_AI=true`, so with `OPENAI_API_KEY` set they call the model after the run. They are device
+runs; none of the offline commands above uses them:
 
 ```bash
 npm run test:ios:native:demo
@@ -115,6 +215,20 @@ npm run test:android:web:fresh -- --spec ./test/specs/purchaseOneItem.spec.ts
 Backward-compatible aliases:
 - `npm run test:ios` -> `test:ios:native`
 - `npm run test:android` -> `test:android:native`
+
+Spec files:
+
+| Spec | Flow | Lanes it can pass on | Executed? |
+|---|---|---|---|
+| `test/specs/auth.spec.ts` | login reaches the catalog | android-native, ios-native (web page objects do not navigate yet) | not executed in this audit (no device) |
+| `test/specs/purchaseOneItem.spec.ts` | add one item and check out | android-native only (iOS/web catalog page objects are stubs) | not executed (no device) |
+| `test/specs/authFailure.spec.ts` | empty username, empty password, locked user | android-native; other lanes skip with a reason | authored, not executed (no device) |
+| `test/specs/cart.spec.ts` | cart contents, quantity +/-, removal | android-native; other lanes skip | authored, not executed (no device) |
+| `test/specs/checkoutValidation.spec.ts` | required-field errors on the checkout form | android-native; other lanes skip | authored, not executed (no device) |
+| `test/specs/interruptionResume.spec.ts` | background/resume keeps the cart | android-native; other lanes skip | authored, not executed (no device) |
+
+Which flows each lane supports is defined once, in `FLOW_SUPPORT` in `test/pageobjects/pageVariant.ts`.
+Android selectors were checked against the My Demo App 2.2.0 source, not on a device.
 
 ## Allure Reports
 
@@ -203,6 +317,9 @@ IOS_DEVICE_NAME="iPhone 14 Pro Max"
 IOS_PLATFORM_VERSION=16.2
 ANDROID_DEVICE_NAME="Pixel 7 Pro"
 ANDROID_PLATFORM_VERSION=13
+ANDROID_APP_PACKAGE=com.saucelabs.mydemoapp.android   # used for app reset/background in cart specs
+ANDROID_CHROMEDRIVER_AUTODOWNLOAD=true                # opt-in (default false), android-web only: passes --allow-insecure uiautomator2:chromedriver_autodownload to the Appium service, which downloads and runs a chromedriver binary
+MOBILE_LOCKED_USER=alice@example.com                  # public demo account shown on the app's login screen
 OPENAI_API_KEY="<your-api-key>"
 OPENAI_FAILURE_ANALYSIS_MODEL="gpt-4o-mini"
 POST_RUN_AI=true
@@ -214,7 +331,7 @@ Notes:
 - `DEFAULT_PLATFORM` is used by the generic `wdio.conf.ts` entrypoint.
 - `PLATFORM` is resolved at runtime by the platform-specific configs.
 - `TEST_ENV` falls back to `NODE_ENV` and defaults to `qa`.
-- `OPENAI_API_KEY` enables the AI failure analysis agent.
+- `OPENAI_API_KEY` enables the AI failure analysis agent. It is optional and never needed by the offline checks or CI.
 - `OPENAI_FAILURE_ANALYSIS_MODEL` is optional and defaults to `gpt-4o-mini`.
 - `POST_RUN_AI=true` waits for post-run AI analysis to finish so the diagnosis is written into `allure-results/<platform>` before report generation.
 - `AUTO_GENERATE_ALLURE_REPORT=true` generates the platform report automatically at the end of the run.
@@ -230,6 +347,10 @@ Examples:
 - `ANDROID_APPIUM_SERVER=http://127.0.0.1:4725/wd/hub`
 
 The server URL is parsed into `hostname`, `port`, and `path`, which avoids Android routing issues when Appium is started with `--base-path /wd/hub`.
+
+The URL and base path apply to an explicitly configured (remote or manually started) server. Without
+one, `@wdio/appium-service` starts Appium itself on base path `/` and sets that path on every capability,
+so the config uses `/` too, and the log says so.
 
 ## TEST_ENV Switching
 
@@ -250,8 +371,10 @@ Requirements:
 - Android SDK
 - `ANDROID_HOME` or `ANDROID_SDK_ROOT`
 - `adb` in `PATH`
-- Appium with `uiautomator2`
+- Appium with `uiautomator2` (Appium 3.2.0 and appium-uiautomator2-driver 7.0.0 are project devDependencies)
 - connected device or running emulator
+- demo app pinned to Sauce Labs My Demo App Android **2.2.0** (`mda-2.2.0-25.apk`, 17,931,946 bytes) from
+  https://github.com/saucelabs/my-demo-app-android/releases/tag/2.2.0, with its path in `ANDROID_APP_PATH`
 
 Suggested shell configuration:
 
@@ -299,8 +422,10 @@ Requirements:
 - macOS
 - Xcode
 - Xcode Command Line Tools
-- Appium with `xcuitest`
+- Appium with `xcuitest` (appium-xcuitest-driver 10.24.2 is a project devDependency)
 - iOS Simulator
+- a "My Demo App.app" simulator build from https://github.com/saucelabs/my-demo-app-ios/releases. The
+  version is not pinned yet. Record the one you use, and its path in `IOS_APP_PATH`.
 
 Verify tooling:
 
@@ -364,3 +489,6 @@ curl http://127.0.0.1:4723/wd/hub/status
 - Keep `.env` local.
 - The current framework is still under development; cloud execution documentation will be added later.
 - `PageFactory` routes mobile web targets to `test/pageobjects/web/*` based on `browserName`.
+- CI: `.github/workflows/offline-quality.yml` runs the offline checks on every push and pull request.
+  `.github/workflows/device-lanes.yml` is manual and self-hosted only. Both have been validated locally
+  and have not yet run remotely.

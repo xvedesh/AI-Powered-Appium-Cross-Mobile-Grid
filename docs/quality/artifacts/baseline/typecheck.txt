@@ -1,0 +1,3 @@
+test/config/caps/android.web.caps.ts(10,5): error TS2353: Object literal may only specify known properties, and ''appium:chromedriverAutodownload'' does not exist in type 'Capabilities'.
+test/pageobjects/page.ts(1,1): error TS6133: 'browser' is declared but its value is never read.
+tsc exit=2

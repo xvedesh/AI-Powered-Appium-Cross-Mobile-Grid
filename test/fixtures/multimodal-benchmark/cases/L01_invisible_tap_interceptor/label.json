@@ -1,0 +1,24 @@
+{
+  "caseId": "L01_invisible_tap_interceptor",
+  "labelVersion": 2,
+  "class": "known_limitation",
+  "labeledBy": "hand-authored by inspecting the rendered fixture against the labelling guideline (docs/benchmark/multimodal-benchmark.md); synthetic data",
+  "appState": {
+    "screen": "cart",
+    "whatTheUserSees": "The screen looks healthy; a transparent window over the lower half swallows taps.",
+    "screenshotUsable": true,
+    "checkoutButton": "visible",
+    "errorVisible": false,
+    "renderedQuantity": "2",
+    "renderedTotal": "$59.98"
+  },
+  "expected": {
+    "verdict": "fail",
+    "defect": "checkout_tap_intercepted"
+  },
+  "deterministic": {
+    "checkoutAssertion": "failed",
+    "source": "synthetic stand-in for the deterministic Appium checks at this checkpoint (getText of quantity/total, no error element displayed, checkout tap reaches checkout info); not a device run. When it is \"failed\", log.json carries the step error such a run would report"
+  },
+  "knownLimitation": "Neither modality can see a transparent touch interceptor: it is not in the app tree and draws no pixels. Only the deterministic tap-and-assert catches it."
+}

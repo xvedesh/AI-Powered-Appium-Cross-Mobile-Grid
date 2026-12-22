@@ -1,0 +1,23 @@
+{
+  "caseId": "A06_page_source_missing",
+  "labelVersion": 2,
+  "class": "abstain_expected",
+  "labeledBy": "hand-authored by inspecting the rendered fixture against the labelling guideline (docs/benchmark/multimodal-benchmark.md); synthetic data",
+  "appState": {
+    "screen": "cart",
+    "whatTheUserSees": "The screenshot shows a healthy cart; the page source was not captured.",
+    "screenshotUsable": true,
+    "checkoutButton": "visible",
+    "errorVisible": false,
+    "renderedQuantity": "2",
+    "renderedTotal": "$59.98"
+  },
+  "expected": {
+    "verdict": "abstain",
+    "abstainReason": "xml_unavailable"
+  },
+  "deterministic": {
+    "checkoutAssertion": "passed",
+    "source": "synthetic stand-in for the deterministic Appium checks at this checkpoint (getText of quantity/total, no error element displayed, checkout tap reaches checkout info); not a device run. When it is \"failed\", log.json carries the step error such a run would report"
+  }
+}

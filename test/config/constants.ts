@@ -1,11 +1,20 @@
+// Android selectors target Sauce Labs My Demo App Android 2.2.0 (mda-2.2.0-25.apk).
+// Resource ids were checked against the app's source at tag 2.2.0
+// (app/src/main/res/layout/*.xml); they are source-verified, not device-verified in this repo.
+const MDA_ANDROID_ID = (id: string): string => `id=com.saucelabs.mydemoapp.android:id/${id}`;
+
 export const HOME_SCREEN = {
     CATALOG_SCREEN: {
-        android: '~Container for fragments',
+        // Baseline used '~Container for fragments', the activity-level fragment host that is
+        // present on every screen (login included), so "redirected to Home" could not fail.
+        // productRV exists only in fragment_product_catalog.xml.
+        android: MDA_ANDROID_ID('productRV'),
         ios: '~Catalog-screen',
         web: ''
     },
     PRODUCT_LABEL: {
-        android: 'android=new UiSelector().description("test-PRODUCTS")',
+        // Baseline: description("test-PRODUCTS") is from a different Sauce Labs sample app.
+        android: MDA_ANDROID_ID('productTV'),
         ios: '-ios predicate string:name == "Products"',
         web: '.title' 
     },
@@ -32,13 +41,20 @@ export const MENU_SCREEN = {
 export const LOGIN_SCREEN = {
     USERNAME: {
         ios: '-ios predicate string:type == "XCUIElementTypeTextField"',
-        android: 'android=new UiSelector().description("test-Username")',
+        // Baseline: description("test-Username") (React Native sample app scheme, absent in MDA).
+        android: MDA_ANDROID_ID('nameET'),
         web: '#user-name'
     },
     PASSWORD: {
         ios: '-ios predicate string:type == "XCUIElementTypeSecureTextField"',
-        android: 'android=new UiSelector().description("test-Password")',
+        android: MDA_ANDROID_ID('passwordET'),
         web: '#password'
+    },
+    USERNAME_ERROR: {
+        android: MDA_ANDROID_ID('nameErrorTV')
+    },
+    PASSWORD_ERROR: {
+        android: MDA_ANDROID_ID('passwordErrorTV')
     },
     LOGIN_BTN: {
         ios: '-ios predicate string:type == "XCUIElementTypeButton" AND name == "Login"',
@@ -168,3 +184,36 @@ export const PURCHASE_FLOW = {
         web: '//button[normalize-space()="Continue Shopping"]'
     }
 }
+
+// Cart, product-detail and checkout-validation selectors for My Demo App Android 2.2.0.
+// Sources (tag 2.2.0): fragment_cart.xml, item_my_cart.xml, fragment_product_detail.xml,
+// fragment_checkout_info.xml, menu_header_layout.xml. Accessibility ids are the
+// android:contentDescription strings from res/values/strings.xml.
+export const CART_SCREEN = {
+    CART_BADGE_COUNT: { android: MDA_ANDROID_ID('cartTV') },
+    PRODUCT_DETAIL_PRICE: { android: MDA_ANDROID_ID('priceTV') },
+    LINE_TITLE: { android: MDA_ANDROID_ID('titleTV') },
+    LINE_PRICE: { android: MDA_ANDROID_ID('priceTV') },
+    LINE_QUANTITY: { android: MDA_ANDROID_ID('noTV') },
+    INCREASE_QUANTITY: { android: '~Increase item quantity' },
+    DECREASE_QUANTITY: { android: '~Decrease item quantity' },
+    REMOVE_ITEM: { android: '~Removes product from cart' },
+    ITEMS_COUNT: { android: MDA_ANDROID_ID('itemsTV') },
+    TOTAL_PRICE: { android: MDA_ANDROID_ID('totalPriceTV') },
+    EMPTY_CART_TITLE: { android: MDA_ANDROID_ID('noItemTitleTV') }
+};
+
+// Required shipping fields and their error views (CheckoutInfoFragment.java toggles these).
+export const CHECKOUT_VALIDATION = {
+    REQUIRED_FIELD_ERRORS: {
+        android: [
+            { field: 'fullName', selector: MDA_ANDROID_ID('fullNameErrorTV') },
+            { field: 'addressLine1', selector: MDA_ANDROID_ID('address1ErrorTV') },
+            { field: 'city', selector: MDA_ANDROID_ID('cityErrorTV') },
+            { field: 'zipCode', selector: MDA_ANDROID_ID('zipErrorTV') },
+            { field: 'country', selector: MDA_ANDROID_ID('countryErrorTV') }
+        ]
+    }
+};
+
+export const MDA_ANDROID_PACKAGE = 'com.saucelabs.mydemoapp.android';

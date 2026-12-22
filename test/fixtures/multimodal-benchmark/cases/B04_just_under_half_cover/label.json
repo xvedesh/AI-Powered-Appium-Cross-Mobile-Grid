@@ -1,0 +1,23 @@
+{
+  "caseId": "B04_just_under_half_cover",
+  "labelVersion": 2,
+  "class": "abstain_expected",
+  "labeledBy": "hand-authored against the labelling guideline (docs/benchmark/multimodal-benchmark.md); boundary probe added after the second review, before rule V1 was aligned with the guideline, so not held-out; synthetic data",
+  "appState": {
+    "screen": "cart",
+    "whatTheUserSees": "A dark \"SALE\" dialog covers the right 49% of the checkout button; the centre is just outside it.",
+    "screenshotUsable": true,
+    "checkoutButton": "partially_hidden",
+    "errorVisible": false,
+    "renderedQuantity": "2",
+    "renderedTotal": "$59.98"
+  },
+  "expected": {
+    "verdict": "abstain",
+    "abstainReason": "partial_occlusion_ambiguous"
+  },
+  "deterministic": {
+    "checkoutAssertion": "passed",
+    "source": "synthetic stand-in for the deterministic Appium checks at this checkpoint (getText of quantity/total, no error element displayed, checkout tap reaches checkout info); not a device run. When it is \"failed\", log.json carries the step error such a run would report"
+  }
+}

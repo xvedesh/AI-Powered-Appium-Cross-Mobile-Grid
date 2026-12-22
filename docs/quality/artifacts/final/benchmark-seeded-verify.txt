@@ -1,0 +1,26 @@
+$ npm run benchmark:seeded:verify
+
+> benchmark:seeded:verify
+> node scripts/benchmark/verify-seeded-failure.mjs visual-rule-removed mislabel healthy-false-alarm
+
+[seed:visual-rule-removed] Regression: the checkout-occlusion visual rule (V1_checkout_occlusion) is removed from the analyzer.
+[seed:visual-rule-removed] exit code: expected 1, actual 1
+[seed:visual-rule-removed]   G3_multimodal_min_accuracy: expected fail [A05_partial_occlusion_ambiguous, B01_centre_bubble, B02_left_half_dialog, B03_half_cover_centre_visible, B04_just_under_half_cover, L01_invisible_tap_interceptor, V01_overlay_covers_checkout, V06_keyboard_covers_checkout], actual fail [A05_partial_occlusion_ambiguous, B01_centre_bubble, B02_left_half_dialog, B03_half_cover_centre_visible, B04_just_under_half_cover, L01_invisible_tap_interceptor, V01_overlay_covers_checkout, V06_keyboard_covers_checkout] -> match
+[seed:visual-rule-removed]   G5_visual_defects_detected: expected fail [B01_centre_bubble, B02_left_half_dialog, B03_half_cover_centre_visible, V01_overlay_covers_checkout, V06_keyboard_covers_checkout], actual fail [B01_centre_bubble, B02_left_half_dialog, B03_half_cover_centre_visible, V01_overlay_covers_checkout, V06_keyboard_covers_checkout] -> match
+[seed:visual-rule-removed]   G7_abstain_and_fallback: expected fail [A05_partial_occlusion_ambiguous, B04_just_under_half_cover], actual fail [A05_partial_occlusion_ambiguous, B04_just_under_half_cover] -> match
+[seed:visual-rule-removed]   G9_false_pass_only_known_limitations: expected fail [B03_half_cover_centre_visible], actual fail [B03_half_cover_centre_visible] -> match
+[seed:visual-rule-removed] OK: fails for exactly the named reasons
+[seed:mislabel] Mislabelled case: a labeller missed the red banner in V02 and marked the case healthy/pass.
+[seed:mislabel] exit code: expected 1, actual 1
+[seed:mislabel]   G1_label_integrity: expected fail [V02_error_banner_not_in_tree], actual fail [V02_error_banner_not_in_tree] -> match
+[seed:mislabel]   G4_screenshot_never_costs_a_case: expected fail [V02_error_banner_not_in_tree], actual fail [V02_error_banner_not_in_tree] -> match
+[seed:mislabel]   G10_healthy_cases_pass: expected fail [V02_error_banner_not_in_tree], actual fail [V02_error_banner_not_in_tree] -> match
+[seed:mislabel] OK: fails for exactly the named reasons
+[seed:healthy-false-alarm] Regression: rule V1 no longer knows the checkout button carries a label, so the label's own pixels count as covered. Every healthy cart then looks partly occluded (abstain), and B04 tips over the 50% line.
+[seed:healthy-false-alarm] exit code: expected 1, actual 1
+[seed:healthy-false-alarm]   G3_multimodal_min_accuracy: expected fail [B04_just_under_half_cover, H01_healthy_qty1, H02_healthy_qty2, H03_healthy_with_toast, H04_healthy_qty3_other_product, L01_invisible_tap_interceptor], actual fail [B04_just_under_half_cover, H01_healthy_qty1, H02_healthy_qty2, H03_healthy_with_toast, H04_healthy_qty3_other_product, L01_invisible_tap_interceptor] -> match
+[seed:healthy-false-alarm]   G4_screenshot_never_costs_a_case: expected fail [H01_healthy_qty1, H02_healthy_qty2, H03_healthy_with_toast, H04_healthy_qty3_other_product], actual fail [H01_healthy_qty1, H02_healthy_qty2, H03_healthy_with_toast, H04_healthy_qty3_other_product] -> match
+[seed:healthy-false-alarm]   G7_abstain_and_fallback: expected fail [B04_just_under_half_cover], actual fail [B04_just_under_half_cover] -> match
+[seed:healthy-false-alarm]   G10_healthy_cases_pass: expected fail [H01_healthy_qty1, H02_healthy_qty2, H03_healthy_with_toast, H04_healthy_qty3_other_product], actual fail [H01_healthy_qty1, H02_healthy_qty2, H03_healthy_with_toast, H04_healthy_qty3_other_product] -> match
+[seed:healthy-false-alarm] OK: fails for exactly the named reasons
+exit=0

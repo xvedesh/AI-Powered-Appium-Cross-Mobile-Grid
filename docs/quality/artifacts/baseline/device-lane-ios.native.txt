@@ -1,0 +1,3 @@
+2026-12-21T14:03:29.001Z ERROR @wdio/config:ConfigParser: Failed loading configuration file: file:///<repo>/wdio.ios.native.conf.ts: IOS_APP_PATH (or APP_PATH) is required for ios-native. Example: IOS_APP_PATH="/Users/user/apps/My Demo App.app"
+Error: IOS_APP_PATH (or APP_PATH) is required for ios-native. Example: IOS_APP_PATH="/Users/user/apps/My Demo App.app"
+exit=1

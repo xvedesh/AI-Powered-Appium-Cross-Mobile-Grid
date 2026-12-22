@@ -1,0 +1,257 @@
+{
+  "tool": "c8 (V8 coverage, istanbul json-summary)",
+  "source": "coverage/unit/coverage-summary.json",
+  "threshold": "none: coverage is reported, not enforced (no c8 check-coverage)",
+  "lanes": [
+    {
+      "id": "analyzer",
+      "label": "Failure-analysis rule engine (existing analyzer)",
+      "fileCount": 3,
+      "lines": {
+        "total": 503,
+        "covered": 503,
+        "pct": 100
+      },
+      "branches": {
+        "total": 152,
+        "covered": 142,
+        "pct": 93.42
+      },
+      "functions": {
+        "total": 14,
+        "covered": 14,
+        "pct": 100
+      },
+      "files": [
+        {
+          "file": "test/util/ai/failureAnalysis.prompt.ts",
+          "lines": "53/53",
+          "branches": "1/4"
+        },
+        {
+          "file": "test/util/ai/failureAnalysis.utils.ts",
+          "lines": "347/347",
+          "branches": "90/97"
+        },
+        {
+          "file": "test/util/ai/failureSignalExtractor.ts",
+          "lines": "103/103",
+          "branches": "51/51"
+        }
+      ]
+    },
+    {
+      "id": "config",
+      "label": "Runtime config, capability and selector resolution, pure test helpers",
+      "fileCount": 13,
+      "lines": {
+        "total": 599,
+        "covered": 597,
+        "pct": 99.67
+      },
+      "branches": {
+        "total": 99,
+        "covered": 95,
+        "pct": 95.96
+      },
+      "functions": {
+        "total": 23,
+        "covered": 23,
+        "pct": 100
+      },
+      "files": [
+        {
+          "file": "test/config/android.caps.ts",
+          "lines": "2/2",
+          "branches": "1/1"
+        },
+        {
+          "file": "test/config/caps/android.native.caps.ts",
+          "lines": "34/34",
+          "branches": "10/11"
+        },
+        {
+          "file": "test/config/caps/android.web.caps.ts",
+          "lines": "13/13",
+          "branches": "0/0"
+        },
+        {
+          "file": "test/config/caps/ios.native.caps.ts",
+          "lines": "34/34",
+          "branches": "10/10"
+        },
+        {
+          "file": "test/config/caps/ios.web.caps.ts",
+          "lines": "12/12",
+          "branches": "0/0"
+        },
+        {
+          "file": "test/config/constants.ts",
+          "lines": "219/219",
+          "branches": "4/4"
+        },
+        {
+          "file": "test/config/env.provider.ts",
+          "lines": "51/53",
+          "branches": "5/6"
+        },
+        {
+          "file": "test/config/envs/qa.ts",
+          "lines": "6/6",
+          "branches": "0/0"
+        },
+        {
+          "file": "test/config/envs/stage.ts",
+          "lines": "6/6",
+          "branches": "0/0"
+        },
+        {
+          "file": "test/config/ios.caps.ts",
+          "lines": "2/2",
+          "branches": "1/1"
+        },
+        {
+          "file": "test/config/server.provider.ts",
+          "lines": "82/82",
+          "branches": "38/40"
+        },
+        {
+          "file": "test/pageobjects/pageVariant.ts",
+          "lines": "113/113",
+          "branches": "18/18"
+        },
+        {
+          "file": "test/util/pollUntil.ts",
+          "lines": "23/23",
+          "branches": "8/8"
+        }
+      ]
+    },
+    {
+      "id": "benchmark",
+      "label": "Offline multimodal benchmark (Task 2)",
+      "fileCount": 16,
+      "lines": {
+        "total": 3277,
+        "covered": 3271,
+        "pct": 99.82
+      },
+      "branches": {
+        "total": 1010,
+        "covered": 966,
+        "pct": 95.64
+      },
+      "functions": {
+        "total": 137,
+        "covered": 137,
+        "pct": 100
+      },
+      "files": [
+        {
+          "file": "test/util/ai/multimodal/analyzer.ts",
+          "lines": "257/257",
+          "branches": "84/90"
+        },
+        {
+          "file": "test/util/ai/multimodal/benchmark.ts",
+          "lines": "210/210",
+          "branches": "69/71"
+        },
+        {
+          "file": "test/util/ai/multimodal/canvas.ts",
+          "lines": "183/183",
+          "branches": "37/37"
+        },
+        {
+          "file": "test/util/ai/multimodal/cli.ts",
+          "lines": "100/104",
+          "branches": "39/44"
+        },
+        {
+          "file": "test/util/ai/multimodal/fixtures.ts",
+          "lines": "244/244",
+          "branches": "66/68"
+        },
+        {
+          "file": "test/util/ai/multimodal/gate.ts",
+          "lines": "230/230",
+          "branches": "86/90"
+        },
+        {
+          "file": "test/util/ai/multimodal/labelIntegrity.ts",
+          "lines": "129/129",
+          "branches": "62/64"
+        },
+        {
+          "file": "test/util/ai/multimodal/layout.ts",
+          "lines": "98/98",
+          "branches": "10/10"
+        },
+        {
+          "file": "test/util/ai/multimodal/pageSource.ts",
+          "lines": "180/180",
+          "branches": "36/36"
+        },
+        {
+          "file": "test/util/ai/multimodal/png.ts",
+          "lines": "189/191",
+          "branches": "78/79"
+        },
+        {
+          "file": "test/util/ai/multimodal/report.ts",
+          "lines": "391/391",
+          "branches": "150/160"
+        },
+        {
+          "file": "test/util/ai/multimodal/scenes.ts",
+          "lines": "478/478",
+          "branches": "68/69"
+        },
+        {
+          "file": "test/util/ai/multimodal/scoring.ts",
+          "lines": "170/170",
+          "branches": "49/49"
+        },
+        {
+          "file": "test/util/ai/multimodal/triage.ts",
+          "lines": "111/111",
+          "branches": "22/24"
+        },
+        {
+          "file": "test/util/ai/multimodal/visionAdapter.ts",
+          "lines": "82/82",
+          "branches": "20/20"
+        },
+        {
+          "file": "test/util/ai/multimodal/visualSignals.ts",
+          "lines": "219/219",
+          "branches": "90/99"
+        }
+      ]
+    }
+  ],
+  "derived": [
+    {
+      "id": "config_excl_constants",
+      "label": "config lane without test/config/constants.ts (data literals)",
+      "from": "config",
+      "fileCount": 12,
+      "lines": {
+        "total": 380,
+        "covered": 378,
+        "pct": 99.47
+      },
+      "branches": {
+        "total": 95,
+        "covered": 91,
+        "pct": 95.79
+      },
+      "functions": {
+        "total": 19,
+        "covered": 19,
+        "pct": 100
+      }
+    }
+  ],
+  "unmeasured": "Device code (test/specs, page objects except pageVariant.ts, ContextCollector, WDIO hooks) and live-provider code (AIService, FailureAnalysisAgent, postRunAIAnalyzer) are not executed by the offline lane."
+}

@@ -1,0 +1,29 @@
+{
+  "all": true,
+  "src": [
+    "."
+  ],
+  "include": [
+    "test/util/ai/failureAnalysis.utils.ts",
+    "test/util/ai/failureSignalExtractor.ts",
+    "test/util/ai/failureAnalysis.prompt.ts",
+    "test/config/**/*.ts",
+    "test/pageobjects/pageVariant.ts",
+    "test/util/pollUntil.ts",
+    "test/util/ai/multimodal/**/*.ts"
+  ],
+  "exclude": [
+    "**/*.test.ts",
+    "node_modules/**",
+    "test/util/ai/multimodal/types.ts"
+  ],
+  "extension": [
+    ".ts"
+  ],
+  "reporter": [
+    "text",
+    "json-summary"
+  ],
+  "report-dir": "coverage/unit",
+  "temp-directory": "coverage/.c8-tmp"
+}

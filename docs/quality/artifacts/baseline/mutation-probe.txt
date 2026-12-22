@@ -1,0 +1,16 @@
+[mutation] root=baseline-wt tests="test/util/ai/*.test.ts" unmutated: 4 tests, 0 failed
+[mutation] M01 killed         timeout result no longer flagged flaky (1 failing test(s))
+[mutation] M02 survived       confidence no longer clamped to [0,1]
+[mutation] M03 survived       unknown model category passed through unvalidated
+[mutation] M04 survived       environment failures attributed to qa_automation instead of infra
+[mutation] M05 survived       interaction rule removed
+[mutation] M06 survived       framework rule removed
+[mutation] M07 survived       parsed model output labelled as fallback
+[mutation] M08 survived       malformed-locator-text hint disabled
+[mutation] M09 survived       locator-text mismatch hint disabled
+[mutation] M10 survived       data-issue rule removed
+[mutation] M11 survived       backend app bugs attributed to app_team
+[mutation] M12 survived       no-such-element confidence lowered to 0.5
+[mutation] M13 not-applicable  native context always treated as a context issue (baseline bug reintroduced)
+[mutation] M14 not-applicable  raw page-source XML searched by keyword rules (baseline bug reintroduced)
+[mutation] killed 1/12 applicable mutations

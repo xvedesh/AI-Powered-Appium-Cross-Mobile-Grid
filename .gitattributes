@@ -1,0 +1,4 @@
+# Benchmark fixtures are hashed: keep their bytes identical on every OS.
+test/fixtures/multimodal-benchmark/**/*.png binary
+test/fixtures/multimodal-benchmark/**/*.xml text eol=lf
+test/fixtures/multimodal-benchmark/**/*.json text eol=lf

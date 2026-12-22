@@ -1,0 +1,57 @@
+<?xml version="1.0" encoding="utf-8"?>
+<testsuites>
+	<testcase name="resolvePlatform accepts aliases and full names and rejects unknown platforms" time="0.007240" classname="test" file="<repo>\test\unit\config.resolution.test.ts"/>
+	<testcase name="resolveAppiumServer prefers the per-platform server, then APPIUM_SERVER, then localhost:4723" time="0.000490" classname="test" file="<repo>\test\unit\config.resolution.test.ts"/>
+	<testcase name="default base path keeps /wd/hub for Android and / for iOS unless overridden" time="0.000508" classname="test" file="<repo>\test\unit\config.resolution.test.ts"/>
+	<testcase name="parseServerUrl keeps an explicit path, falls back to the default path and infers ports" time="0.002781" classname="test" file="<repo>\test\unit\config.resolution.test.ts"/>
+	<testcase name="remote-server detection and chromedriver autodownload server args" time="0.000766" classname="test" file="<repo>\test\unit\config.resolution.test.ts"/>
+	<testcase name="resolveTestEnvironment maps aliases and reports unknown names as a qa fallback" time="0.000534" classname="test" file="<repo>\test\unit\config.resolution.test.ts"/>
+	<testcase name="native capability builders require an app path and map env overrides" time="0.080535" classname="test" file="<repo>\test\unit\config.resolution.test.ts"/>
+	<testcase name="importing the android-native caps module without an app path still fails fast (backward compatible)" time="0.040581" classname="test" file="<repo>\test\unit\config.resolution.test.ts"/>
+	<testcase name="android-web caps no longer carry the invalid appium:chromedriverAutodownload capability" time="0.032061" classname="test" file="<repo>\test\unit\config.resolution.test.ts"/>
+	<testcase name="backward-compatible caps aliases re-export the native capabilities" time="0.059360" classname="test" file="<repo>\test\unit\config.resolution.test.ts"/>
+	<testcase name="createWdioConfig: local mode spawns the appium service with server args; remote mode does not" time="0.187062" classname="test" file="<repo>\test\unit\config.resolution.test.ts"/>
+	<testcase name="regression: an assertion mismatch on a native run is not classified as context_issue just because the context is NATIVE_APP" time="0.016697" classname="test" file="<repo>\test\unit\failureAnalysis.branches.test.ts"/>
+	<testcase name="regression: bounds numbers inside page-source XML do not turn a failure into app_bug or data_issue" time="0.002162" classname="test" file="<repo>\test\unit\failureAnalysis.branches.test.ts"/>
+	<testcase name="regression: an Android crash dialog in the page source wins over the element-not-found symptom" time="0.000628" classname="test" file="<repo>\test\unit\failureAnalysis.branches.test.ts"/>
+	<testcase name="no-such-element errors are locator issues owned by automation" time="0.001102" classname="test" file="<repo>\test\unit\failureAnalysis.branches.test.ts"/>
+	<testcase name="click interception is an interaction issue flagged as flaky" time="0.000436" classname="test" file="<repo>\test\unit\failureAnalysis.branches.test.ts"/>
+	<testcase name="a failed context switch is a context issue" time="0.000548" classname="test" file="<repo>\test\unit\failureAnalysis.branches.test.ts"/>
+	<testcase name="Appium connectivity failures are environment issues owned by infra, not automation" time="0.000229" classname="test" file="<repo>\test\unit\failureAnalysis.branches.test.ts"/>
+	<testcase name="invalid credentials are a data issue" time="0.000236" classname="test" file="<repo>\test\unit\failureAnalysis.branches.test.ts"/>
+	<testcase name="HTTP 503 from the backend is an app bug owned by the backend team" time="0.000779" classname="test" file="<repo>\test\unit\failureAnalysis.branches.test.ts"/>
+	<testcase name="a fatal exception without backend wording is an app bug owned by the app team" time="0.002222" classname="test" file="<repo>\test\unit\failureAnalysis.branches.test.ts"/>
+	<testcase name="a TypeError in a page object is a framework issue" time="0.000306" classname="test" file="<repo>\test\unit\failureAnalysis.branches.test.ts"/>
+	<testcase name="a timeout on a concrete locator literal is a locator issue, not a wait problem" time="0.000460" classname="test" file="<repo>\test\unit\failureAnalysis.branches.test.ts"/>
+	<testcase name="a plain timeout without a locator literal stays a synchronization issue" time="0.000537" classname="test" file="<repo>\test\unit\failureAnalysis.branches.test.ts"/>
+	<testcase name="the fallback reason is carried into the evidence list" time="0.001544" classname="test" file="<repo>\test\unit\failureAnalysis.branches.test.ts"/>
+	<testcase name="extractJsonObject finds a JSON object wrapped in prose and returns null for empty text" time="0.003006" classname="test" file="<repo>\test\unit\failureAnalysis.branches.test.ts"/>
+	<testcase name="parseFailureAnalysisResponse rejects malformed JSON instead of guessing" time="0.002398" classname="test" file="<repo>\test\unit\failureAnalysis.branches.test.ts"/>
+	<testcase name="parseFailureAnalysisResponse normalizes unknown enums, clamps confidence and filters non-string evidence" time="0.010064" classname="test" file="<repo>\test\unit\failureAnalysis.branches.test.ts"/>
+	<testcase name="parseFailureAnalysisResponse maps a non-numeric confidence to the low default" time="0.000850" classname="test" file="<repo>\test\unit\failureAnalysis.branches.test.ts"/>
+	<testcase name="formatFailureAnalysisText renders the decision fields reviewers read in Allure" time="0.001806" classname="test" file="<repo>\test\unit\failureAnalysis.branches.test.ts"/>
+	<testcase name="the model prompt is JSON-only, bounded in size and never inlines the screenshot bytes" time="0.000599" classname="test" file="<repo>\test\unit\failureAnalysis.branches.test.ts"/>
+	<testcase name="locator strategy is derived from the selector prefix" time="0.009720" classname="test" file="<repo>\test\unit\failureSignalExtractor.test.ts"/>
+	<testcase name="malformed-text heuristic flags glued punctuation and leaves real product names alone" time="0.000401" classname="test" file="<repo>\test\unit\failureSignalExtractor.test.ts"/>
+	<testcase name="regression: a malformed product literal other than the demo typo is detected" time="0.008437" classname="test" file="<repo>\test\unit\failureSignalExtractor.test.ts"/>
+	<testcase name="expected product name comes from CHECKOUT_DATA for the purchase spec only" time="0.000855" classname="test" file="<repo>\test\unit\failureSignalExtractor.test.ts"/>
+	<testcase name="stack location points at the page-object frame and selector-builder hint is set" time="0.003888" classname="test" file="<repo>\test\unit\failureSignalExtractor.test.ts"/>
+	<testcase name="page variant routing: browserName means mobile web, otherwise iOS/Android by driver traits" time="0.001948" classname="test" file="<repo>\test\unit\pageVariant.test.ts"/>
+	<testcase name="flow support matrix only claims flows that have a real page-object implementation" time="0.000924" classname="test" file="<repo>\test\unit\pageVariant.test.ts"/>
+	<testcase name="price and item-count parsing is strict so blank or truncated totals fail loudly" time="0.001267" classname="test" file="<repo>\test\unit\pageVariant.test.ts"/>
+	<testcase name="selector builders embed the requested text" time="0.000288" classname="test" file="<repo>\test\unit\pageVariant.test.ts"/>
+	<testcase name="selector strategy: new and repaired Android selectors use resource ids or accessibility ids, never XPath" time="0.000941" classname="test" file="<repo>\test\unit\pageVariant.test.ts"/>
+	<testcase name="auth-failure dataset covers the three source-verified rejection paths with distinct messages" time="0.002822" classname="test" file="<repo>\test\unit\pageVariant.test.ts"/>
+	<testcase name="parseFailureAnalysisResponse parses structured JSON payload" time="0.009340" classname="test" file="<repo>\test\util\ai\failureAnalysis.utils.test.ts"/>
+	<testcase name="buildFallbackFailureAnalysis classifies timeout failures as synchronization issues" time="0.009707" classname="test" file="<repo>\test\util\ai\failureAnalysis.utils.test.ts"/>
+	<testcase name="buildFallbackFailureAnalysis handles missing artifacts without crashing" time="0.001789" classname="test" file="<repo>\test\util\ai\failureAnalysis.utils.test.ts"/>
+	<testcase name="buildFallbackFailureAnalysis treats locator-literal timeout failures as locator issues" time="0.002769" classname="test" file="<repo>\test\util\ai\failureAnalysis.utils.test.ts"/>
+	<!-- tests 46 -->
+	<!-- suites 0 -->
+	<!-- pass 46 -->
+	<!-- fail 0 -->
+	<!-- cancelled 0 -->
+	<!-- skipped 0 -->
+	<!-- todo 0 -->
+	<!-- duration_ms 1656.161 -->
+</testsuites>
